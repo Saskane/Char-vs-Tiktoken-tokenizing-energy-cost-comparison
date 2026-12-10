@@ -443,8 +443,8 @@
         <div class="card-header">
           <h2 class="card-title">Training Loss Curve</h2>
           <div class="segmented" role="group" aria-label="Model loss view">
-            <button type="button" data-loss-view="char" aria-pressed="true">Char (100 steps)</button>
-            <button type="button" data-loss-view="tik" aria-pressed="false">Tiktoken (3 steps)</button>
+            <button type="button" id="btn-loss-char" data-loss-view="char" aria-pressed="true">Char (10 steps)</button>
+            <button type="button" id="btn-loss-tik" data-loss-view="tik" aria-pressed="false">Tiktoken (10 steps)</button>
           </div>
         </div>
         <div class="chart-box" id="loss-chart-box">
@@ -496,35 +496,35 @@
         vocab_size: 76,
         num_params: 6528,
         block_size: 64,
-        num_steps: 100,
-        train_losses: [4.372083138244245,4.28111259138573,4.193952577236371,4.159812561264116,4.055364488516215,3.6975530910377414,3.465366685706373,3.275304687087207,3.520191534984782,2.865321946437624,2.7901092768851568,2.8475948677530525,2.770417819584049,2.569897488152245,2.686444631552027,2.315441544330211,2.268482358826655,2.266193968127389,2.174318757642977,2.9906274525868572,2.3642884792331245,2.8535062358091414,2.899496218901683,2.325744196413923,2.117902298089655,2.005060574435296,2.437603409182705,2.178053132972195,2.1198801843141455,1.6964800981866714,2.5168245131032756,1.6208684212518465,1.8962728260909785,2.691581240051001,2.7969127434186856,1.652624932531348,1.623698229590657,2.317031743796531,2.082124211246309,2.5198764657449018,2.463118020470133,2.466740832864196,1.929274537861174,2.86940051609722,2.026325076170101,2.092715226721819,1.732551509666591,1.7632423597565599,2.0302947958819764,1.5443013548829323,1.769469054792792,1.8549620834375649,1.631516822254886,2.1764262166389727,2.5333970632256997,2.3507008577281243,1.213104322498057,1.2935590929770395,1.936432762810374,2.299181270952155,1.7045067748386726,2.8071383472433826,1.2134342187969434,1.7477565029265958,1.6198712144005365,2.404306930451583,2.794058580901193,1.1090957674603352,1.4422648151299113,1.4484449133737098,1.5388774974512334,1.554940184703125,1.8341320798536218,2.655762335864729,2.927836346380286,2.057125521414572,2.7730611089570485,1.607830677031702,1.2917901179701068,1.662642363892126,2.6479541571005774,2.112908269984267,3.0435679946359158,2.651071596016246,2.021355808083303,1.6646828214224874,1.668895838942236,2.2066626889944256,1.448547642584981,1.2330882465470276,2.3925284796108035,1.8690442008155612,1.3591829432636373,1.446106181497905,1.6996155336166259,1.8100470482747193,2.4581321417352546,2.431617165331299,2.555710697728231,1.3201996114994548],
-        final_train_loss: 1.3201996114994548,
+        num_steps: 10,
+        train_losses: [4.372083138244245,4.28111259138573,4.206746380873101,4.193482025481555,4.126457725093908,3.8679095164239565,3.7581443909618364,3.697014186000588,3.895694686014926,3.487299734677209],
+        final_train_loss: 3.487299734677209,
         num_test: 50,
-        test_avg_loss: 1.8946367590294704,
-        test_perplexity: 6.6501323653226745
+        test_avg_loss: 3.560478387365906,
+        test_perplexity: 35.18002279863484
       },
       tik: {
         model: "microgpt_tiktoken",
         vocab_size: 50257,
         num_params: 1611360,
         block_size: 4,
-        num_steps: 3,
-        train_losses: [10.761843491919475, 10.952146801840287, 10.704918883754205],
-        final_train_loss: 10.704918883754205,
+        num_steps: 10,
+        train_losses: [10.761843491919475,10.952146801840287,10.61951261626378,10.50141485974508,10.539131967563161,9.746073348433754,9.4912653766606,9.511450033677011,11.095905655487659,8.953968214350041],
+        final_train_loss: 8.953968214350041,
         num_test: 3,
-        test_avg_loss: 10.792518888282345,
-        test_perplexity: 48655.439406566606
+        test_avg_loss: 10.244867091302327,
+        test_perplexity: 28137.742154824504
       },
       emissions: {
         microgpt_char: {
-          timestamp: "2026-12-10T10:00:23",
-          duration: 200.15246245916933,
-          emissions: 2.948848450574599e-05,
-          cpu_power: 9.651860132061348,
+          timestamp: "2026-12-10T10:12:00",
+          duration: 16.843834457919,
+          emissions: 2.3182924322108942e-06,
+          cpu_power: 8.975036276242237,
           ram_power: 3.0,
-          cpu_energy: 0.0005448025139153492,
-          ram_energy: 0.00016679218940863697,
-          energy_consumed: 0.0007115947033239863,
+          cpu_energy: 4.191846408738062e-05,
+          ram_energy: 1.4024886110758721e-05,
+          energy_consumed: 5.594335019813934e-05,
           country_name: "France",
           country_iso_code: "FRA",
           os: "macOS-26.2-arm64-arm-64bit-Mach-O",
@@ -532,18 +532,18 @@
           cpu_count: 10,
           cpu_model: "Apple M5",
           ram_total_size: 16.0,
-          cpu_utilization_percent: 20.324,
-          ram_used_gb: 5.608438949584961
+          cpu_utilization_percent: 16.25625,
+          ram_used_gb: 6.211086273193359
         },
         microgpt_tiktoken: {
-          timestamp: "2026-12-10T10:02:29",
-          duration: 28.74880662513897,
-          emissions: 4.059093300316466e-06,
-          cpu_power: 9.013733560283148,
+          timestamp: "2026-12-10T10:14:44",
+          duration: 110.01346666598693,
+          emissions: 1.5937025289990754e-05,
+          cpu_power: 9.48230320066943,
           ram_power: 3.0,
-          cpu_energy: 7.400596940356082e-05,
-          ram_energy: 2.3945123750794058e-05,
-          energy_consumed: 9.795109315435489e-05,
+          cpu_energy: 0.00029290509965160336,
+          ram_energy: 9.167562645821212e-05,
+          energy_consumed: 0.0003845807261098155,
           country_name: "France",
           country_iso_code: "FRA",
           os: "macOS-26.2-arm64-arm-64bit-Mach-O",
@@ -551,8 +551,8 @@
           cpu_count: 10,
           cpu_model: "Apple M5",
           ram_total_size: 16.0,
-          cpu_utilization_percent: 18.833333333333332,
-          ram_used_gb: 5.35593014671689
+          cpu_utilization_percent: 21.044444444444444,
+          ram_used_gb: 5.29523679945204
         }
       }
     };
@@ -693,9 +693,9 @@
       const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
       const areaPath = `${linePath} L${pts[pts.length - 1][0].toFixed(1)},${(pad.top + plotH).toFixed(1)} L${pts[0][0].toFixed(1)},${(pad.top + plotH).toFixed(1)} Z`;
 
-      // Moving average for char (window 7)
+      // Moving average for longer runs (window 7)
       let maPath = "";
-      if (losses.length >= 7) {
+      if (losses.length >= 20) {
         const maPts = losses.map((_, i) => {
           const start = Math.max(0, i - 6);
           const slice = losses.slice(start, i + 1);
@@ -716,7 +716,7 @@
       }).join("");
 
       const testY = yOf(model.test_avg_loss);
-      const dots = losses.length <= 10
+      const dots = losses.length <= 15
         ? pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="${color}" />`).join("")
         : "";
 
@@ -881,6 +881,8 @@
     }
 
     function render() {
+      document.getElementById("btn-loss-char").textContent = `Char (${state.char.num_steps} steps)`;
+      document.getElementById("btn-loss-tik").textContent = `Tiktoken (${state.tik.num_steps} steps)`;
       renderKPIs();
       renderLossChart();
       renderBars();
