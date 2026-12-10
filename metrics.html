@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
-  <title>MicroGPT Metrics — Char vs Tiktoken</title>
+  <title>MicroGPT Metrics — Char vs Tiktoken vs Pruned</title>
   <style>
     :root {
       color-scheme: light dark;
@@ -20,8 +20,10 @@
       --char-soft: light-dark(rgba(15, 118, 110, 0.12), rgba(45, 212, 191, 0.16));
       --tik: light-dark(#6d28d9, #a78bfa);
       --tik-soft: light-dark(rgba(109, 40, 217, 0.12), rgba(167, 139, 250, 0.18));
+      --pruned: light-dark(#0284c7, #38bdf8);
+      --pruned-soft: light-dark(rgba(2, 132, 199, 0.12), rgba(56, 189, 248, 0.16));
       --ram: light-dark(#d97706, #fbbf24);
-      --accent: light-dark(#0f766e, #2dd4bf);
+      --accent: light-dark(#0284c7, #38bdf8);
 
       accent-color: var(--accent);
       --radius: 12px;
@@ -41,7 +43,7 @@
     }
 
     .container {
-      max-inline-size: 1180px;
+      max-inline-size: 1200px;
       margin-inline: auto;
       padding: clamp(1rem, 2.5vw, 2rem);
       display: grid;
@@ -74,7 +76,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.6rem;
+      gap: 0.55rem;
     }
 
     .badge {
@@ -95,9 +97,11 @@
       block-size: 8px;
       border-radius: 50%;
       display: inline-block;
+      flex-shrink: 0;
     }
     .dot.char { background: var(--char); }
     .dot.tik { background: var(--tik); }
+    .dot.pruned { background: var(--pruned); }
     .dot.ram { background: var(--ram); }
 
     button {
@@ -117,7 +121,7 @@
     /* KPI Grid */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
       gap: 1rem;
     }
 
@@ -125,21 +129,21 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 1.15rem 1.25rem;
+      padding: 1.1rem 1.2rem;
     }
 
     .kpi-label {
-      font-size: 0.78rem;
-      font-weight: 600;
+      font-size: 0.76rem;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--text-muted);
-      margin: 0 0 0.7rem;
+      margin: 0 0 0.65rem;
     }
 
     .kpi-pair {
       display: grid;
-      gap: 0.45rem;
+      gap: 0.4rem;
     }
 
     .kpi-row {
@@ -153,22 +157,23 @@
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--text-muted);
     }
 
     .kpi-val {
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
-      font-size: 1.08rem;
+      font-size: 0.96rem;
       font-weight: 700;
+      white-space: nowrap;
     }
 
     .kpi-note {
       margin: 0.65rem 0 0;
       padding-block-start: 0.55rem;
       border-block-start: 1px solid var(--border);
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       color: var(--text-muted);
     }
 
@@ -206,9 +211,9 @@
     .segmented button {
       border: none;
       background: transparent;
-      padding: 0.25rem 0.65rem;
+      padding: 0.25rem 0.6rem;
       border-radius: 6px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--text-muted);
     }
 
@@ -249,30 +254,30 @@
     /* Bar comparisons */
     .bars {
       display: grid;
-      gap: 1rem;
+      gap: 0.9rem;
     }
 
     .bar-group {
       display: grid;
-      gap: 0.35rem;
+      gap: 0.3rem;
     }
 
     .bar-group-title {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       color: var(--text-muted);
     }
 
     .bar-row {
       display: grid;
-      grid-template-columns: 78px 1fr 105px;
+      grid-template-columns: 74px 1fr 92px;
       align-items: center;
-      gap: 0.6rem;
-      font-size: 0.82rem;
+      gap: 0.55rem;
+      font-size: 0.8rem;
     }
 
     .bar-track {
-      block-size: 14px;
+      block-size: 12px;
       background: var(--surface-subtle);
       border-radius: 999px;
       overflow: hidden;
@@ -285,6 +290,7 @@
     }
     .bar-fill.char { background: var(--char); }
     .bar-fill.tik { background: var(--tik); }
+    .bar-fill.pruned { background: var(--pruned); }
     .bar-fill.ram { background: var(--ram); border-radius: 0 999px 999px 0; }
     .bar-fill.cpu { border-radius: 999px 0 0 999px; }
 
@@ -298,17 +304,17 @@
     .legend {
       display: flex;
       flex-wrap: wrap;
-      gap: 1rem;
-      font-size: 0.78rem;
+      gap: 0.9rem;
+      font-size: 0.77rem;
       color: var(--text-muted);
-      margin-block-start: 0.5rem;
+      margin-block-start: 0.55rem;
     }
 
     /* Responsive semantic table (modern-web-guidance: responsive-table) */
     .table-wrapper {
       overflow: auto;
       max-inline-size: 100%;
-      max-block-size: min(560px, 75vh);
+      max-block-size: min(600px, 78vh);
       container-type: inline-size;
       border-radius: 8px;
       border: 1px solid var(--border);
@@ -323,11 +329,12 @@
       inline-size: 100%;
       border-collapse: separate;
       border-spacing: 0;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       --label-1: "Metric";
       --label-2: "microgpt_char";
       --label-3: "microgpt_tiktoken";
-      --label-4: "Ratio / Delta";
+      --label-4: "tiktoken_pruned";
+      --label-5: "Pruned vs Full";
     }
 
     caption {
@@ -347,14 +354,14 @@
     }
 
     th, td {
-      padding: 0.65rem 1rem;
+      padding: 0.6rem 0.9rem;
       text-align: start;
       border-block-end: 1px solid var(--border);
       white-space: nowrap;
     }
 
     thead th {
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--text-muted);
@@ -382,10 +389,11 @@
     td.delta {
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
-      color: var(--text-muted);
+      color: var(--pruned);
+      font-weight: 600;
     }
 
-    @container (width < 600px) {
+    @container (width < 680px) {
       table, thead, tbody, tr, th, td { display: block; }
       thead { display: none; }
       tr {
@@ -409,6 +417,7 @@
       td:nth-child(2)::before { content: var(--label-2) ": "; color: var(--text-muted); font-family: var(--font-sans); }
       td:nth-child(3)::before { content: var(--label-3) ": "; color: var(--text-muted); font-family: var(--font-sans); }
       td:nth-child(4)::before { content: var(--label-4) ": "; color: var(--text-muted); font-family: var(--font-sans); }
+      td:nth-child(5)::before { content: var(--label-5) ": "; color: var(--text-muted); font-family: var(--font-sans); font-weight: 400; }
     }
 
     footer {
@@ -426,11 +435,12 @@
     <header>
       <div>
         <h1>MicroGPT Training &amp; Energy Metrics</h1>
-        <p class="subtitle">TinyStories benchmark comparing Character-level vs GPT-2 Tiktoken BPE in pure Python (CodeCarbon)</p>
+        <p class="subtitle">TinyStories fair 10-step benchmark (~16 chars/step each): Char (block=16) vs Full Tiktoken (block=4) vs Pruned Tiktoken (block=4)</p>
       </div>
       <div class="header-meta">
         <span class="badge"><span class="dot char"></span>microgpt_char</span>
         <span class="badge"><span class="dot tik"></span>microgpt_tiktoken</span>
+        <span class="badge"><span class="dot pruned"></span>tiktoken_pruned</span>
         <span class="badge" id="source-badge">Embedded snapshot</span>
         <button type="button" id="reload-btn">Reload local files</button>
       </div>
@@ -443,8 +453,9 @@
         <div class="card-header">
           <h2 class="card-title">Training Loss Curve</h2>
           <div class="segmented" role="group" aria-label="Model loss view">
-            <button type="button" id="btn-loss-char" data-loss-view="char" aria-pressed="true">Char (10 steps)</button>
-            <button type="button" id="btn-loss-tik" data-loss-view="tik" aria-pressed="false">Tiktoken (10 steps)</button>
+            <button type="button" id="btn-loss-char" data-loss-view="char" aria-pressed="false">Char (10)</button>
+            <button type="button" id="btn-loss-tik" data-loss-view="tik" aria-pressed="false">Tiktoken (10)</button>
+            <button type="button" id="btn-loss-pruned" data-loss-view="pruned" aria-pressed="true">Pruned (10)</button>
           </div>
         </div>
         <div class="chart-box" id="loss-chart-box">
@@ -460,6 +471,7 @@
         <div class="legend">
           <span><span class="dot char"></span> Char (CPU)</span>
           <span><span class="dot tik"></span> Tiktoken (CPU)</span>
+          <span><span class="dot pruned"></span> Pruned (CPU)</span>
           <span><span class="dot ram"></span> RAM Energy</span>
         </div>
       </article>
@@ -474,7 +486,8 @@
               <th scope="col">Metric</th>
               <th scope="col">microgpt_char</th>
               <th scope="col">microgpt_tiktoken</th>
-              <th scope="col">Ratio / Delta</th>
+              <th scope="col">tiktoken_pruned</th>
+              <th scope="col">Pruned vs Full</th>
             </tr>
           </thead>
           <tbody id="metrics-tbody"></tbody>
@@ -489,19 +502,18 @@
   </main>
 
   <script>
-    // Embedded fallback snapshot from the latest run so the UI works even via file://
     const FALLBACK = {
       char: {
         model: "microgpt_char",
         vocab_size: 76,
-        num_params: 6528,
-        block_size: 64,
+        num_params: 5760,
+        block_size: 16,
         num_steps: 10,
-        train_losses: [4.372083138244245,4.28111259138573,4.206746380873101,4.193482025481555,4.126457725093908,3.8679095164239565,3.7581443909618364,3.697014186000588,3.895694686014926,3.487299734677209],
-        final_train_loss: 3.487299734677209,
+        train_losses: [4.501822453189189,4.3983118285233385,4.158327882379574,4.143138063733067,4.238609725125871,3.593753207209908,3.454023349749091,3.5962005236537937,4.196852896266574,3.171399716067566],
+        final_train_loss: 3.171399716067566,
         num_test: 50,
-        test_avg_loss: 3.560478387365906,
-        test_perplexity: 35.18002279863484
+        test_avg_loss: 3.438543735975581,
+        test_perplexity: 31.141574776218896
       },
       tik: {
         model: "microgpt_tiktoken",
@@ -515,16 +527,28 @@
         test_avg_loss: 10.244867091302327,
         test_perplexity: 28137.742154824504
       },
+      pruned: {
+        model: "microgpt_tiktoken_pruned",
+        vocab_size: 5950,
+        num_params: 193536,
+        block_size: 4,
+        num_steps: 10,
+        train_losses: [8.753885839390268,8.66992673463457,8.332622412909672,8.008624640041443,8.178499407519297,7.401249060857703,7.128709929217809,7.2079137404690865,8.529685301030897,6.543792773614998],
+        final_train_loss: 6.543792773614998,
+        num_test: 3,
+        test_avg_loss: 8.102640591317767,
+        test_perplexity: 3303.178914902309
+      },
       emissions: {
         microgpt_char: {
-          timestamp: "2026-12-10T10:12:00",
-          duration: 16.843834457919,
-          emissions: 2.3182924322108942e-06,
-          cpu_power: 8.975036276242237,
+          timestamp: "2026-12-10T10:48:13",
+          duration: 1.6782532089855522,
+          emissions: 2.247323076013381e-07,
+          cpu_power: 8.609748921531924,
           ram_power: 3.0,
-          cpu_energy: 4.191846408738062e-05,
-          ram_energy: 1.4024886110758721e-05,
-          energy_consumed: 5.594335019813934e-05,
+          cpu_energy: 4.034920010726432e-06,
+          ram_energy: 1.388156910155279e-06,
+          energy_consumed: 5.423076920881711e-06,
           country_name: "France",
           country_iso_code: "FRA",
           os: "macOS-26.2-arm64-arm-64bit-Mach-O",
@@ -532,8 +556,8 @@
           cpu_count: 10,
           cpu_model: "Apple M5",
           ram_total_size: 16.0,
-          cpu_utilization_percent: 16.25625,
-          ram_used_gb: 6.211086273193359
+          cpu_utilization_percent: 0.0,
+          ram_used_gb: 5.9028472900390625
         },
         microgpt_tiktoken: {
           timestamp: "2026-12-10T10:14:44",
@@ -553,13 +577,32 @@
           ram_total_size: 16.0,
           cpu_utilization_percent: 21.044444444444444,
           ram_used_gb: 5.29523679945204
+        },
+        microgpt_tiktoken_pruned: {
+          timestamp: "2026-12-10T10:40:58",
+          duration: 9.819812499918044,
+          emissions: 1.340167365045483e-06,
+          cpu_power: 8.685116149768497,
+          ram_power: 3.0,
+          cpu_energy: 2.4166659193425772e-05,
+          ram_energy: 8.173286874274103e-06,
+          energy_consumed: 3.233994606769988e-05,
+          country_name: "France",
+          country_iso_code: "FRA",
+          os: "macOS-26.2-arm64-arm-64bit-Mach-O",
+          python_version: "3.13.0",
+          cpu_count: 10,
+          cpu_model: "Apple M5",
+          ram_total_size: 16.0,
+          cpu_utilization_percent: 14.133333333333333,
+          ram_used_gb: 5.5866546630859375
         }
       }
     };
 
     const KWH_TO_J = 3_600_000;
     let state = structuredClone(FALLBACK);
-    let lossView = "char";
+    let lossView = "pruned";
 
     function parseCSV(text) {
       const lines = text.trim().split(/\r?\n/);
@@ -582,16 +625,19 @@
     async function loadLiveFiles() {
       const badge = document.getElementById("source-badge");
       try {
-        const [cRes, tRes, eRes] = await Promise.all([
+        const [cRes, tRes, pRes, eRes] = await Promise.all([
           fetch("metrics_char.json", { cache: "no-store" }),
           fetch("metrics_tiktoken.json", { cache: "no-store" }),
+          fetch("metrics_tiktoken_pruned.json", { cache: "no-store" }),
           fetch("emissions.csv", { cache: "no-store" })
         ]);
-        if (!cRes.ok || !tRes.ok || !eRes.ok) throw new Error("HTTP error");
-        const [char, tik, csvText] = await Promise.all([cRes.json(), tRes.json(), eRes.text()]);
+        if (!cRes.ok || !tRes.ok || !pRes.ok || !eRes.ok) throw new Error("HTTP error");
+        const [char, tik, pruned, csvText] = await Promise.all([
+          cRes.json(), tRes.json(), pRes.json(), eRes.text()
+        ]);
         const emissions = parseCSV(csvText);
-        if (emissions.microgpt_char && emissions.microgpt_tiktoken) {
-          state = { char, tik, emissions };
+        if (emissions.microgpt_char && emissions.microgpt_tiktoken && emissions.microgpt_tiktoken_pruned) {
+          state = { char, tik, pruned, emissions };
           badge.textContent = "Live from local files";
           render();
           return;
@@ -614,40 +660,52 @@
     }
 
     function renderKPIs() {
-      const c = state.char, t = state.tik;
+      const c = state.char, t = state.tik, p = state.pruned;
       const ec = state.emissions.microgpt_char;
       const et = state.emissions.microgpt_tiktoken;
+      const ep = state.emissions.microgpt_tiktoken_pruned;
 
       const cJ = ec.energy_consumed * KWH_TO_J;
       const tJ = et.energy_consumed * KWH_TO_J;
-      const cJStep = cJ / Math.max(c.num_steps, 1);
-      const tJStep = tJ / Math.max(t.num_steps, 1);
-      const jRatio = tJStep / cJStep;
+      const pJ = ep.energy_consumed * KWH_TO_J;
+      const savedPct = (1 - pJ / tJ) * 100;
 
       const cards = [
         {
           label: "Energy per Step",
-          cVal: `${fmt(cJStep)} J`,
-          tVal: `${fmt(tJStep)} J`,
-          note: `Tiktoken uses ${fmt(jRatio)}× more energy/step even at 16× shorter block_size`
+          rows: [
+            ["char", "Char", `${fmt(cJ / c.num_steps)} J`],
+            ["tik", "Tiktoken", `${fmt(tJ / t.num_steps)} J`],
+            ["pruned", "Pruned", `${fmt(pJ / p.num_steps)} J`]
+          ],
+          note: `Full Tiktoken is ${fmt(tJ / cJ, 1)}× Char; pruning cuts Tiktoken by ${fmt(savedPct, 1)}%`
         },
         {
           label: "Total Energy & CO₂eq",
-          cVal: `${fmt(cJ, 1)} J`,
-          tVal: `${fmt(tJ, 1)} J`,
-          note: `CO₂eq (${ec.country_iso_code}): ${fmt(ec.emissions * 1e6, 2)} µg vs ${fmt(et.emissions * 1e6, 2)} µg`
+          rows: [
+            ["char", "Char", `${fmt(cJ, 1)} J · ${fmt(ec.emissions * 1e6, 2)} µg`],
+            ["tik", "Tiktoken", `${fmt(tJ, 1)} J · ${fmt(et.emissions * 1e6, 2)} µg`],
+            ["pruned", "Pruned", `${fmt(pJ, 1)} J · ${fmt(ep.emissions * 1e6, 2)} µg`]
+          ],
+          note: `10 steps each on ${ec.country_name} (${ec.country_iso_code}) electricity grid`
         },
         {
           label: "Model Footprint",
-          cVal: `${fmtInt(c.num_params)} params`,
-          tVal: `${fmtInt(t.num_params)} params`,
-          note: `Vocab: ${fmtInt(c.vocab_size)} vs ${fmtInt(t.vocab_size)} (${fmt(t.num_params / c.num_params, 0)}× params)`
+          rows: [
+            ["char", "Char", `${fmtInt(c.num_params)} (${fmtInt(c.vocab_size)} V)`],
+            ["tik", "Tiktoken", `${fmtInt(t.num_params)} (${fmtInt(t.vocab_size)} V)`],
+            ["pruned", "Pruned", `${fmtInt(p.num_params)} (${fmtInt(p.vocab_size)} V)`]
+          ],
+          note: `Pruned drops ${fmtInt(t.vocab_size - p.vocab_size)} unused GPT-2 tokens (−${fmt((1 - p.vocab_size / t.vocab_size) * 100, 1)}%)`
         },
         {
           label: "Test Loss & Perplexity",
-          cVal: `${fmt(c.test_avg_loss, 3)} / ${fmt(c.test_perplexity, 2)}`,
-          tVal: `${fmt(t.test_avg_loss, 3)} / ${fmtInt(t.test_perplexity)}`,
-          note: `Evaluated on ${c.num_test} vs ${t.num_test} TinyStories valid docs`
+          rows: [
+            ["char", "Char", `${fmt(c.test_avg_loss, 2)} / ${fmt(c.test_perplexity, 1)}`],
+            ["tik", "Tiktoken", `${fmt(t.test_avg_loss, 2)} / ${fmtInt(t.test_perplexity)}`],
+            ["pruned", "Pruned", `${fmt(p.test_avg_loss, 2)} / ${fmtInt(p.test_perplexity)}`]
+          ],
+          note: `Pruned cuts Tiktoken test perplexity ${fmt(t.test_perplexity / p.test_perplexity, 1)}× at same block_size`
         }
       ];
 
@@ -655,14 +713,12 @@
         <article class="card">
           <p class="kpi-label">${card.label}</p>
           <div class="kpi-pair">
-            <div class="kpi-row">
-              <span class="kpi-tag"><span class="dot char"></span>Char</span>
-              <span class="kpi-val">${card.cVal}</span>
-            </div>
-            <div class="kpi-row">
-              <span class="kpi-tag"><span class="dot tik"></span>Tiktoken</span>
-              <span class="kpi-val">${card.tVal}</span>
-            </div>
+            ${card.rows.map(([cls, name, val]) => `
+              <div class="kpi-row">
+                <span class="kpi-tag"><span class="dot ${cls}"></span>${name}</span>
+                <span class="kpi-val">${val}</span>
+              </div>
+            `).join("")}
           </div>
           <p class="kpi-note">${card.note}</p>
         </article>
@@ -672,12 +728,15 @@
     function renderLossChart() {
       const box = document.getElementById("loss-chart-box");
       const tooltip = document.getElementById("loss-tooltip");
-      const model = lossView === "char" ? state.char : state.tik;
+      const map = {
+        char: { model: state.char, color: "var(--char)", soft: "var(--char-soft)" },
+        tik: { model: state.tik, color: "var(--tik)", soft: "var(--tik-soft)" },
+        pruned: { model: state.pruned, color: "var(--pruned)", soft: "var(--pruned-soft)" }
+      };
+      const { model, color, soft } = map[lossView];
       const losses = model.train_losses;
-      const color = lossView === "char" ? "var(--char)" : "var(--tik)";
-      const soft = lossView === "char" ? "var(--char-soft)" : "var(--tik-soft)";
 
-      const W = 540, H = 250;
+      const W = 540, H = 260;
       const pad = { top: 18, right: 18, bottom: 34, left: 46 };
       const plotW = W - pad.left - pad.right;
       const plotH = H - pad.top - pad.bottom;
@@ -692,18 +751,6 @@
       const pts = losses.map((v, i) => [xOf(i), yOf(v)]);
       const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
       const areaPath = `${linePath} L${pts[pts.length - 1][0].toFixed(1)},${(pad.top + plotH).toFixed(1)} L${pts[0][0].toFixed(1)},${(pad.top + plotH).toFixed(1)} Z`;
-
-      // Moving average for longer runs (window 7)
-      let maPath = "";
-      if (losses.length >= 20) {
-        const maPts = losses.map((_, i) => {
-          const start = Math.max(0, i - 6);
-          const slice = losses.slice(start, i + 1);
-          const avg = slice.reduce((a, b) => a + b, 0) / slice.length;
-          return [xOf(i), yOf(avg)];
-        });
-        maPath = maPts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
-      }
 
       const yTicks = 4;
       const gridLines = Array.from({ length: yTicks + 1 }, (_, i) => {
@@ -725,8 +772,7 @@
         <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Training loss chart for ${model.model}">
           ${gridLines}
           <path d="${areaPath}" fill="${soft}" />
-          <path d="${linePath}" fill="none" stroke="${color}" stroke-width="${losses.length > 20 ? 1.6 : 2.4}" stroke-opacity="${losses.length > 20 ? 0.55 : 1}" />
-          ${maPath ? `<path d="${maPath}" fill="none" stroke="${color}" stroke-width="2.4" />` : ""}
+          <path d="${linePath}" fill="none" stroke="${color}" stroke-width="2.4" />
           <line x1="${pad.left}" x2="${W - pad.right}" y1="${testY}" y2="${testY}" stroke="${color}" stroke-dasharray="6 4" stroke-width="1.3" />
           <text x="${W - pad.right}" y="${Math.max(pad.top + 11, testY - 5)}" text-anchor="end" fill="${color}" font-size="11" font-weight="600" font-family="var(--font-mono)">test avg ${model.test_avg_loss.toFixed(3)}</text>
           ${dots}
@@ -771,107 +817,96 @@
     }
 
     function renderBars() {
-      const c = state.char, t = state.tik;
-      const ec = state.emissions.microgpt_char;
-      const et = state.emissions.microgpt_tiktoken;
+      const items = [
+        { cls: "char", name: "Char", m: state.char, e: state.emissions.microgpt_char },
+        { cls: "tik", name: "Tiktoken", m: state.tik, e: state.emissions.microgpt_tiktoken },
+        { cls: "pruned", name: "Pruned", m: state.pruned, e: state.emissions.microgpt_tiktoken_pruned }
+      ];
 
-      const cJStep = (ec.energy_consumed * KWH_TO_J) / c.num_steps;
-      const tJStep = (et.energy_consumed * KWH_TO_J) / t.num_steps;
-      const cSecStep = ec.duration / c.num_steps;
-      const tSecStep = et.duration / t.num_steps;
-
-      const maxJStep = Math.max(cJStep, tJStep);
-      const maxSecStep = Math.max(cSecStep, tSecStep);
-      const maxTotalJ = Math.max(ec.energy_consumed, et.energy_consumed) * KWH_TO_J;
-
-      const cCpuPct = (ec.cpu_energy * KWH_TO_J / maxTotalJ) * 100;
-      const cRamPct = (ec.ram_energy * KWH_TO_J / maxTotalJ) * 100;
-      const tCpuPct = (et.cpu_energy * KWH_TO_J / maxTotalJ) * 100;
-      const tRamPct = (et.ram_energy * KWH_TO_J / maxTotalJ) * 100;
+      const maxJStep = Math.max(...items.map(x => (x.e.energy_consumed * KWH_TO_J) / x.m.num_steps));
+      const maxSecStep = Math.max(...items.map(x => x.e.duration / x.m.num_steps));
+      const maxTotalJ = Math.max(...items.map(x => x.e.energy_consumed * KWH_TO_J));
 
       document.getElementById("bars-container").innerHTML = `
         <div class="bar-group">
           <div class="bar-group-title">Energy per Training Step (Joules / step)</div>
-          <div class="bar-row">
-            <span>Char</span>
-            <div class="bar-track"><div class="bar-fill char" style="width:${(cJStep / maxJStep) * 100}%"></div></div>
-            <span class="bar-num">${fmt(cJStep)} J</span>
-          </div>
-          <div class="bar-row">
-            <span>Tiktoken</span>
-            <div class="bar-track"><div class="bar-fill tik" style="width:${(tJStep / maxJStep) * 100}%"></div></div>
-            <span class="bar-num">${fmt(tJStep)} J</span>
-          </div>
+          ${items.map(x => {
+            const val = (x.e.energy_consumed * KWH_TO_J) / x.m.num_steps;
+            return `
+              <div class="bar-row">
+                <span>${x.name}</span>
+                <div class="bar-track"><div class="bar-fill ${x.cls}" style="width:${(val / maxJStep) * 100}%"></div></div>
+                <span class="bar-num">${fmt(val)} J</span>
+              </div>`;
+          }).join("")}
         </div>
 
         <div class="bar-group">
           <div class="bar-group-title">Wall Time per Step (seconds / step)</div>
-          <div class="bar-row">
-            <span>Char</span>
-            <div class="bar-track"><div class="bar-fill char" style="width:${(cSecStep / maxSecStep) * 100}%"></div></div>
-            <span class="bar-num">${fmt(cSecStep)} s</span>
-          </div>
-          <div class="bar-row">
-            <span>Tiktoken</span>
-            <div class="bar-track"><div class="bar-fill tik" style="width:${(tSecStep / maxSecStep) * 100}%"></div></div>
-            <span class="bar-num">${fmt(tSecStep)} s</span>
-          </div>
+          ${items.map(x => {
+            const val = x.e.duration / x.m.num_steps;
+            return `
+              <div class="bar-row">
+                <span>${x.name}</span>
+                <div class="bar-track"><div class="bar-fill ${x.cls}" style="width:${(val / maxSecStep) * 100}%"></div></div>
+                <span class="bar-num">${fmt(val)} s</span>
+              </div>`;
+          }).join("")}
         </div>
 
         <div class="bar-group">
           <div class="bar-group-title">Total Run Energy Breakdown (CPU + RAM Joules)</div>
-          <div class="bar-row">
-            <span>Char</span>
-            <div class="bar-track">
-              <div class="bar-fill char cpu" style="width:${cCpuPct}%"></div>
-              <div class="bar-fill ram" style="width:${cRamPct}%"></div>
-            </div>
-            <span class="bar-num">${fmt(ec.energy_consumed * KWH_TO_J, 1)} J</span>
-          </div>
-          <div class="bar-row">
-            <span>Tiktoken</span>
-            <div class="bar-track">
-              <div class="bar-fill tik cpu" style="width:${tCpuPct}%"></div>
-              <div class="bar-fill ram" style="width:${tRamPct}%"></div>
-            </div>
-            <span class="bar-num">${fmt(et.energy_consumed * KWH_TO_J, 1)} J</span>
-          </div>
+          ${items.map(x => {
+            const cpuPct = (x.e.cpu_energy * KWH_TO_J / maxTotalJ) * 100;
+            const ramPct = (x.e.ram_energy * KWH_TO_J / maxTotalJ) * 100;
+            const totalJ = x.e.energy_consumed * KWH_TO_J;
+            return `
+              <div class="bar-row">
+                <span>${x.name}</span>
+                <div class="bar-track">
+                  <div class="bar-fill ${x.cls} cpu" style="width:${cpuPct}%"></div>
+                  <div class="bar-fill ram" style="width:${ramPct}%"></div>
+                </div>
+                <span class="bar-num">${fmt(totalJ, 1)} J</span>
+              </div>`;
+          }).join("")}
         </div>
       `;
     }
 
     function renderTable() {
-      const c = state.char, t = state.tik;
+      const c = state.char, t = state.tik, p = state.pruned;
       const ec = state.emissions.microgpt_char;
       const et = state.emissions.microgpt_tiktoken;
+      const ep = state.emissions.microgpt_tiktoken_pruned;
 
       const cJ = ec.energy_consumed * KWH_TO_J;
       const tJ = et.energy_consumed * KWH_TO_J;
+      const pJ = ep.energy_consumed * KWH_TO_J;
 
       const rows = [
-        ["Vocabulary Size", fmtInt(c.vocab_size), fmtInt(t.vocab_size), `${fmt(t.vocab_size / c.vocab_size, 1)}×`],
-        ["Parameters", fmtInt(c.num_params), fmtInt(t.num_params), `${fmt(t.num_params / c.num_params, 1)}×`],
-        ["Block Size (tokens)", fmtInt(c.block_size), fmtInt(t.block_size), `${fmt(t.block_size / c.block_size, 3)}×`],
-        ["Training Steps", fmtInt(c.num_steps), fmtInt(t.num_steps), `${t.num_steps - c.num_steps}`],
-        ["Initial → Final Train Loss", `${fmt(c.train_losses[0], 4)} → ${fmt(c.final_train_loss, 4)}`, `${fmt(t.train_losses[0], 4)} → ${fmt(t.final_train_loss, 4)}`, `−${fmt(c.train_losses[0] - c.final_train_loss, 2)} vs −${fmt(t.train_losses[0] - t.final_train_loss, 2)}`],
-        ["Test Avg Loss", fmt(c.test_avg_loss, 4), fmt(t.test_avg_loss, 4), `+${fmt(t.test_avg_loss - c.test_avg_loss, 4)}`],
-        ["Test Perplexity", fmt(c.test_perplexity, 2), fmt(t.test_perplexity, 2), `${fmt(t.test_perplexity / c.test_perplexity, 0)}×`],
-        ["Training Duration", `${fmt(ec.duration)} s`, `${fmt(et.duration)} s`, `${fmt(et.duration / ec.duration, 2)}×`],
-        ["Duration / Step", `${fmt(ec.duration / c.num_steps)} s`, `${fmt(et.duration / t.num_steps)} s`, `${fmt((et.duration / t.num_steps) / (ec.duration / c.num_steps), 2)}×`],
-        ["Total Energy", `${fmt(cJ, 1)} J (${ec.energy_consumed.toExponential(2)} kWh)`, `${fmt(tJ, 1)} J (${et.energy_consumed.toExponential(2)} kWh)`, `${fmt(tJ / cJ, 2)}×`],
-        ["Energy / Step", `${fmt(cJ / c.num_steps)} J`, `${fmt(tJ / t.num_steps)} J`, `${fmt((tJ / t.num_steps) / (cJ / c.num_steps), 2)}×`],
-        ["CPU Energy", `${fmt(ec.cpu_energy * KWH_TO_J, 1)} J`, `${fmt(et.cpu_energy * KWH_TO_J, 1)} J`, `${fmt(et.cpu_energy / ec.cpu_energy, 2)}×`],
-        ["RAM Energy", `${fmt(ec.ram_energy * KWH_TO_J, 1)} J`, `${fmt(et.ram_energy * KWH_TO_J, 1)} J`, `${fmt(et.ram_energy / ec.ram_energy, 2)}×`],
-        ["Avg CPU / RAM Power", `${fmt(ec.cpu_power)} W / ${fmt(ec.ram_power)} W`, `${fmt(et.cpu_power)} W / ${fmt(et.ram_power)} W`, `${fmt(et.cpu_power - ec.cpu_power)} W CPU`],
-        ["CPU Utilization / RAM Used", `${fmt(ec.cpu_utilization_percent, 1)}% / ${fmt(ec.ram_used_gb, 2)} GB`, `${fmt(et.cpu_utilization_percent, 1)}% / ${fmt(et.ram_used_gb, 2)} GB`, `${fmt(et.ram_used_gb - ec.ram_used_gb, 2)} GB`],
-        ["CO₂ Emissions (FRA)", `${fmt(ec.emissions * 1e6, 2)} µg CO₂eq`, `${fmt(et.emissions * 1e6, 2)} µg CO₂eq`, `${fmt(et.emissions / ec.emissions, 2)}×`]
+        ["Vocabulary Size", fmtInt(c.vocab_size), fmtInt(t.vocab_size), fmtInt(p.vocab_size), `${fmt(t.vocab_size / p.vocab_size, 1)}× smaller`],
+        ["Parameters", fmtInt(c.num_params), fmtInt(t.num_params), fmtInt(p.num_params), `${fmt(t.num_params / p.num_params, 1)}× smaller`],
+        ["Block Size (tokens)", fmtInt(c.block_size), fmtInt(t.block_size), fmtInt(p.block_size), "same (4)"],
+        ["Training Steps", fmtInt(c.num_steps), fmtInt(t.num_steps), fmtInt(p.num_steps), "same (10)"],
+        ["Train Loss (1 → 10)", `${fmt(c.train_losses[0], 2)} → ${fmt(c.final_train_loss, 2)}`, `${fmt(t.train_losses[0], 2)} → ${fmt(t.final_train_loss, 2)}`, `${fmt(p.train_losses[0], 2)} → ${fmt(p.final_train_loss, 2)}`, `${fmt(p.final_train_loss - t.final_train_loss, 2)}`],
+        ["Test Avg Loss", fmt(c.test_avg_loss, 4), fmt(t.test_avg_loss, 4), fmt(p.test_avg_loss, 4), `${fmt(p.test_avg_loss - t.test_avg_loss, 4)}`],
+        ["Test Perplexity", fmt(c.test_perplexity, 2), fmt(t.test_perplexity, 2), fmt(p.test_perplexity, 2), `${fmt(t.test_perplexity / p.test_perplexity, 1)}× lower`],
+        ["Training Duration", `${fmt(ec.duration)} s`, `${fmt(et.duration)} s`, `${fmt(ep.duration)} s`, `${fmt(et.duration / ep.duration, 1)}× faster`],
+        ["Duration / Step", `${fmt(ec.duration / c.num_steps)} s`, `${fmt(et.duration / t.num_steps)} s`, `${fmt(ep.duration / p.num_steps)} s`, `${fmt(et.duration / ep.duration, 1)}× faster`],
+        ["Total Energy", `${fmt(cJ, 1)} J`, `${fmt(tJ, 1)} J`, `${fmt(pJ, 1)} J`, `${fmt(tJ / pJ, 1)}× less (−${fmt((1 - pJ / tJ) * 100, 1)}%)`],
+        ["Energy / Step", `${fmt(cJ / c.num_steps)} J`, `${fmt(tJ / t.num_steps)} J`, `${fmt(pJ / p.num_steps)} J`, `${fmt(tJ / pJ, 1)}× less`],
+        ["CPU / RAM Energy", `${fmt(ec.cpu_energy * KWH_TO_J, 1)} / ${fmt(ec.ram_energy * KWH_TO_J, 1)} J`, `${fmt(et.cpu_energy * KWH_TO_J, 1)} / ${fmt(et.ram_energy * KWH_TO_J, 1)} J`, `${fmt(ep.cpu_energy * KWH_TO_J, 1)} / ${fmt(ep.ram_energy * KWH_TO_J, 1)} J`, `${fmt(et.cpu_energy / ep.cpu_energy, 1)}× less CPU`],
+        ["Avg CPU / RAM Power", `${fmt(ec.cpu_power)} / ${fmt(ec.ram_power)} W`, `${fmt(et.cpu_power)} / ${fmt(et.ram_power)} W`, `${fmt(ep.cpu_power)} / ${fmt(ep.ram_power)} W`, `${fmt(ep.cpu_power - et.cpu_power)} W CPU`],
+        ["CO₂ Emissions (FRA)", `${fmt(ec.emissions * 1e6, 2)} µg`, `${fmt(et.emissions * 1e6, 2)} µg`, `${fmt(ep.emissions * 1e6, 2)} µg`, `${fmt(et.emissions / ep.emissions, 1)}× less`]
       ];
 
-      document.getElementById("metrics-tbody").innerHTML = rows.map(([name, cVal, tVal, delta]) => `
+      document.getElementById("metrics-tbody").innerHTML = rows.map(([name, cVal, tVal, pVal, delta]) => `
         <tr>
           <th scope="row">${name}</th>
           <td class="num">${cVal}</td>
           <td class="num">${tVal}</td>
+          <td class="num">${pVal}</td>
           <td class="delta">${delta}</td>
         </tr>
       `).join("");
@@ -881,8 +916,9 @@
     }
 
     function render() {
-      document.getElementById("btn-loss-char").textContent = `Char (${state.char.num_steps} steps)`;
-      document.getElementById("btn-loss-tik").textContent = `Tiktoken (${state.tik.num_steps} steps)`;
+      document.getElementById("btn-loss-char").textContent = `Char (${state.char.num_steps})`;
+      document.getElementById("btn-loss-tik").textContent = `Tiktoken (${state.tik.num_steps})`;
+      document.getElementById("btn-loss-pruned").textContent = `Pruned (${state.pruned.num_steps})`;
       renderKPIs();
       renderLossChart();
       renderBars();
