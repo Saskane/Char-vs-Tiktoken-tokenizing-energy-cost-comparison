@@ -436,7 +436,7 @@
     <header>
       <div>
         <h1>MicroGPT Training &amp; Energy Metrics</h1>
-        <p class="subtitle">TinyStories fair 50-step benchmark (~16 chars/step each): Char (block=16) vs Full Tiktoken (block=4) vs Pruned Tiktoken (block=4)</p>
+        <p class="subtitle">TinyStories fair 19-step benchmark (~16 chars/step each): Char (block=16) vs Full Tiktoken (block=4) vs Pruned Tiktoken (block=4)</p>
       </div>
       <div class="header-meta">
         <span class="badge"><span class="dot char"></span>microgpt_char</span>
@@ -509,47 +509,49 @@
         vocab_size: 76,
         num_params: 5760,
         block_size: 16,
-        num_steps: 50,
-        train_losses: [4.501822453189189,4.3983118285233385,4.13744198767503,4.11366900409122,4.209150347831132,3.3862344039134533,3.120567140400222,3.3351935703084905,3.9789485116812795,2.222096998566946,1.929120799919779,2.663634656267433,2.5132087482393834,1.3913879429362475,1.2772012875071086,1.1440689648293862,1.0044728054874479,0.8708440497697187,0.7507649202686696,4.243484035413806,0.5987153723625702,2.3087498981203467,3.3448694122555254,0.5207251566323531,0.5030703291779407,0.4753246155441325,1.8455602660338715,0.4172779282313079,0.3894394779647761,0.35887498930824735,1.6620679724703369,0.3069447620640221,0.28534017949946133,3.6707989670605663,4.125898750932792,0.25792134569810826,0.25610234624560047,2.1750758176573,0.2501122197823614,1.743353840516192,1.4592610500223002,1.6311324369583904,1.9069535283507755,4.184370680202217,0.2612462868430417,0.26433251267621055,0.26504717597009303,0.2642899570847982,0.2628528999134225,0.26140001264834917],
-        final_train_loss: 0.26140001264834917,
+        num_steps: 19,
+        train_losses: [4.501822453189189,4.3983118285233385,4.145950948556938,4.1256826256500165,4.221389012163085,3.4711323427745917,3.2585381669302746,3.4452921044312945,4.069640454554066,2.61772622227486,2.4153970572006638,2.9426548767459875,2.821369906576529,1.9189445951650714,1.803754857013699,1.7081705566560268,1.6329328904631346,1.577326156520426,1.5402756098522403],
+        final_train_loss: 1.5402756098522403,
         num_test: 50,
-        test_avg_loss: 1.3970978662891123,
-        test_perplexity: 4.043448295026062
+        test_avg_loss: 2.1756569791708453,
+        test_perplexity: 8.807969874493628
       },
       tik: {
         model: "microgpt_tiktoken",
         vocab_size: 50257,
         num_params: 1611360,
         block_size: 4,
-        num_steps: 50,
-        train_losses: [10.761843491919475,10.952146801840287,10.590402843059845,10.458098169351315,10.4942905892371,9.393408163421611,8.86137524430268,8.981651612901276,11.193914226140143,6.621820554074122,5.563674986803238,6.0356130630285225,4.851610494741246,1.7166293318858883,1.0053149520851314,0.642217831036486,0.4903994997625462,0.4640003271530944,0.4659075401498695,20.863751600182418,0.43266629524526823,3.3688600279092746,18.247122797172924,0.29866651779310827,0.3031836726787163,0.30894294986838094,1.3993915425123378,0.350945140074959,0.3816149659539289,0.40057267105057115,1.0223775783559983,0.42908149879982355,0.4313283951862277,11.13236834361568,11.525216470763597,0.4466961100607433,0.45681827502819855,3.348807144299636,0.4395138414644708,1.0708194869493177,1.0663764897836794,1.0415148001984451,3.0567336344916924,12.37334985418949,0.3955661291270352,0.3987412078008438,0.39633229086576505,0.3909135895896573,0.3846780007059881,0.3793372884484971],
-        final_train_loss: 0.3793372884484971,
+        num_steps: 19,
+        train_losses: [10.761843491919475,10.952146801840287,10.602258764320762,10.47578965040302,10.512640695603814,9.540485270119257,9.13070673884694,9.227716314602242,11.146246694672335,7.731636536609429,7.207937694663743,7.772058037421313,7.270742891991156,5.438403449808104,4.838602630030941,4.2679277238726545,3.7697507030072064,3.3815496659419604,3.121695028918325],
+        final_train_loss: 3.121695028918325,
         num_test: 3,
-        test_avg_loss: 7.48856643069668,
-        test_perplexity: 1787.487766621586
+        test_avg_loss: 8.560416363966928,
+        test_perplexity: 5220.854495662407
       },
       pruned: {
         model: "microgpt_tiktoken_pruned",
         vocab_size: 5950,
         num_params: 193536,
         block_size: 4,
-        num_steps: 50,
-        train_losses: [8.753885839390268,8.66992673463457,8.302891890958199,7.957255506860072,8.097406102074316,7.020392471609668,6.444115770072902,6.549559141758967,8.592222291378041,3.9043145224440554,2.8992438612567097,4.061036208097518,3.846010158827963,1.6681197837402666,1.200027148314978,0.8019524388382402,0.6103017433519418,0.5864724034969294,0.6198111702500302,12.652765405626152,0.627328820823633,2.7209118512297232,10.53254527767385,0.6265593688280291,0.6918387790338106,0.7060272173720129,2.279377734629999,0.5933169613961473,0.5120355052228718,0.43684710656724557,1.454272628770653,0.3352558858367719,0.3031144843930975,9.055971882394275,8.945376591264171,0.27302550387992375,0.2747966542328232,2.5379147619326115,0.27396646557835885,1.1157773592906899,1.0928779740459769,1.0473752086126975,2.327558295731837,10.242637705215039,0.297147548219408,0.30209551971376375,0.30353312358371665,0.30275740731602424,0.30091733115698405,0.2989722062811261],
-        final_train_loss: 0.2989722062811261,
+        num_steps: 19,
+        train_losses: [8.753885839390268,8.66992673463457,8.315003157725824,7.978345361534302,8.131302719392927,7.179354210547381,6.73946320765901,6.853567836544871,8.55022972003023,5.164361667249027,4.561079979946844,5.222012442538506,4.742966321221255,2.830542927401403,2.4928277784825292,2.2681118956231874,2.1060264901795995,1.9801495870392118,1.8888561946881004],
+        final_train_loss: 1.8888561946881004,
         num_test: 3,
-        test_avg_loss: 6.408960299531187,
-        test_perplexity: 607.2619821620111
+        test_avg_loss: 7.585938799988859,
+        test_perplexity: 1970.2954793231274
       },
       emissions: {
         microgpt_char: {
-          timestamp: "2026-12-10T11:33:28",
-          duration: 10.421554416185245,
-          emissions: 1.5425104058726472e-06,
-          cpu_power: 9.187616092817834,
+          timestamp: "2026-12-10T11:55:30",
+          duration: 3.478463792009279,
+          emissions: 4.7559509230009126e-07,
+          cpu_power: 8.710632948648998,
           ram_power: 3.0,
-          cpu_energy: 2.854968926679599e-05,
-          ram_energy: 8.673052187659779e-06,
-          energy_consumed: 3.722274145445577e-05,
+          cpu_energy: 8.58864332449598e-06,
+          ram_energy: 2.8880722232861443e-06,
+          energy_consumed: 1.1476715547782125e-05,
+          water_consumed: 2.0658087986007827e-05,
+          wue: 1.8,
           country_name: "France",
           country_iso_code: "FRA",
           os: "macOS-26.2-arm64-arm-64bit-Mach-O",
@@ -557,18 +559,20 @@
           cpu_count: 10,
           cpu_model: "Apple M5",
           ram_total_size: 16.0,
-          cpu_utilization_percent: 22.89,
-          ram_used_gb: 5.9355621337890625
+          cpu_utilization_percent: 11.033333333333333,
+          ram_used_gb: 6.3443654378255205
         },
         microgpt_tiktoken: {
-          timestamp: "2026-12-10T11:43:56",
-          duration: 534.2672410828527,
-          emissions: 7.734720029688917e-05,
-          cpu_power: 9.527801934307899,
+          timestamp: "2026-12-10T11:59:54",
+          duration: 218.28794458298944,
+          emissions: 3.3293725687050715e-05,
+          cpu_power: 10.086840953316958,
           ram_power: 3.0,
-          cpu_energy: 0.0014212689411502565,
-          ram_energy: 0.0004452175525005442,
-          energy_consumed: 0.0018664864936508005,
+          cpu_energy: 0.0006215170028287174,
+          ram_energy: 0.0001819030185769467,
+          energy_consumed: 0.000803420021405664,
+          water_consumed: 0.0014461560385301956,
+          wue: 1.8,
           country_name: "France",
           country_iso_code: "FRA",
           os: "macOS-26.2-arm64-arm-64bit-Mach-O",
@@ -576,18 +580,20 @@
           cpu_count: 10,
           cpu_model: "Apple M5",
           ram_total_size: 16.0,
-          cpu_utilization_percent: 20.52715053763441,
-          ram_used_gb: 5.506301059517809
+          cpu_utilization_percent: 24.084892086330935,
+          ram_used_gb: 5.605012303633655
         },
         microgpt_tiktoken_pruned: {
-          timestamp: "2026-12-10T11:34:41",
-          duration: 53.50140245817602,
-          emissions: 7.498551141667925e-06,
-          cpu_power: 9.105920040262124,
+          timestamp: "2026-12-10T11:56:01",
+          duration: 19.673020750051364,
+          emissions: 2.7354932108310173e-06,
+          cpu_power: 8.983420095621149,
           ram_power: 3.0,
-          cpu_energy: 0.0001363738430834753,
-          ram_energy: 4.457575010349198e-05,
-          energy_consumed: 0.0001809495931869673,
+          cpu_energy: 4.9623526555068755e-05,
+          ram_energy: 1.6387409999733793e-05,
+          energy_consumed: 6.601093655480254e-05,
+          water_consumed: 0.00011881968579864457,
+          wue: 1.8,
           country_name: "France",
           country_iso_code: "FRA",
           os: "macOS-26.2-arm64-arm-64bit-Mach-O",
@@ -595,8 +601,8 @@
           cpu_count: 10,
           cpu_model: "Apple M5",
           ram_total_size: 16.0,
-          cpu_utilization_percent: 18.3,
-          ram_used_gb: 5.8056001483269455
+          cpu_utilization_percent: 17.531578947368423,
+          ram_used_gb: 6.065488313373766
         }
       }
     };
@@ -677,6 +683,11 @@
       const pJ = ep.energy_consumed * KWH_TO_J;
       const savedPct = (1 - pJ / tJ) * 100;
 
+      const cWaterMl = (ec.water_consumed ?? 0) * 1000;
+      const tWaterMl = (et.water_consumed ?? 0) * 1000;
+      const pWaterMl = (ep.water_consumed ?? 0) * 1000;
+      const wueVal = ec.wue || 1.8;
+
       const cards = [
         {
           label: "Energy per Step",
@@ -688,13 +699,13 @@
           note: `Full Tiktoken is ${fmt(tJ / cJ, 1)}× Char; pruning cuts Tiktoken by ${fmt(savedPct, 1)}%`
         },
         {
-          label: "Total Energy & CO₂eq",
+          label: "Total Energy, CO₂ & Water",
           rows: [
-            ["char", "Char", `${fmt(cJ, 1)} J · ${fmt(ec.emissions * 1e6, 2)} µg`],
-            ["tik", "Tiktoken", `${fmt(tJ, 1)} J · ${fmt(et.emissions * 1e6, 1)} µg`],
-            ["pruned", "Pruned", `${fmt(pJ, 1)} J · ${fmt(ep.emissions * 1e6, 2)} µg`]
+            ["char", "Char", `${fmt(cJ, 1)} J · ${fmt(cWaterMl, 2)} mL`],
+            ["tik", "Tiktoken", `${fmt(tJ, 1)} J · ${fmt(tWaterMl, 2)} mL`],
+            ["pruned", "Pruned", `${fmt(pJ, 1)} J · ${fmt(pWaterMl, 2)} mL`]
           ],
-          note: `${c.num_steps} steps each on ${ec.country_name} (${ec.country_iso_code}) electricity grid`
+          note: `CO₂ (${ec.country_iso_code}): ${fmt(ec.emissions * 1e6, 1)} / ${fmt(et.emissions * 1e6, 1)} / ${fmt(ep.emissions * 1e6, 1)} µg · WUE ${wueVal} L/kWh`
         },
         {
           label: "Model Footprint",
@@ -905,7 +916,8 @@
         ["Energy / Step", `${fmt(cJ / c.num_steps)} J`, `${fmt(tJ / t.num_steps)} J`, `${fmt(pJ / p.num_steps)} J`, `${fmt(tJ / pJ, 1)}× less`],
         ["CPU / RAM Energy", `${fmt(ec.cpu_energy * KWH_TO_J, 1)} / ${fmt(ec.ram_energy * KWH_TO_J, 1)} J`, `${fmt(et.cpu_energy * KWH_TO_J, 1)} / ${fmt(et.ram_energy * KWH_TO_J, 1)} J`, `${fmt(ep.cpu_energy * KWH_TO_J, 1)} / ${fmt(ep.ram_energy * KWH_TO_J, 1)} J`, `${fmt(et.cpu_energy / ep.cpu_energy, 1)}× less CPU`],
         ["Avg CPU / RAM Power", `${fmt(ec.cpu_power)} / ${fmt(ec.ram_power)} W`, `${fmt(et.cpu_power)} / ${fmt(et.ram_power)} W`, `${fmt(ep.cpu_power)} / ${fmt(ep.ram_power)} W`, `${fmt(ep.cpu_power - et.cpu_power)} W CPU`],
-        ["CO₂ Emissions (FRA)", `${fmt(ec.emissions * 1e6, 2)} µg`, `${fmt(et.emissions * 1e6, 2)} µg`, `${fmt(ep.emissions * 1e6, 2)} µg`, `${fmt(et.emissions / ep.emissions, 1)}× less`]
+        ["CO₂ Emissions (FRA)", `${fmt(ec.emissions * 1e6, 2)} µg`, `${fmt(et.emissions * 1e6, 2)} µg`, `${fmt(ep.emissions * 1e6, 2)} µg`, `${fmt(et.emissions / ep.emissions, 1)}× less`],
+        ["Water Consumed (WUE 1.8)", `${fmt((ec.water_consumed ?? 0) * 1000, 3)} mL`, `${fmt((et.water_consumed ?? 0) * 1000, 3)} mL`, `${fmt((ep.water_consumed ?? 0) * 1000, 3)} mL`, `${fmt((et.water_consumed || 1) / (ep.water_consumed || 1), 1)}× less`]
       ];
 
       document.getElementById("metrics-tbody").innerHTML = rows.map(([name, cVal, tVal, pVal, delta]) => `

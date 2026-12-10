@@ -158,7 +158,7 @@ def gpt(token_id, pos_id, keys, values):
 mode = sys.argv[1] if len(sys.argv) > 1 else 'train'
 weights_file = 'weights.json'
 
-@track_emissions(offline=True, country_iso_code="FRA", project_name="microgpt_char", output_file="emissions.csv", log_level="error")
+@track_emissions(offline=True, country_iso_code="FRA", project_name="microgpt_char", output_file="emissions.csv", wue=1.8, log_level="error")
 def train():
     # Let there be Adam, the blessed optimizer and its buffers
     learning_rate, beta1, beta2, eps_adam = 0.01, 0.85, 0.99, 1e-8
@@ -166,7 +166,7 @@ def train():
     v = [0.0] * len(params) # second moment buffer
 
     # Repeat in sequence
-    num_steps = 50 # number of training steps
+    num_steps = 19 # number of training steps
     train_losses = []
     for step in range(num_steps):
 
