@@ -17,7 +17,7 @@ Built on top of Andrej Karpathy's [`microgpt`](https://karpathy.github.io/2026/0
 
 ---
 
-## Resulting Metrics (Fair 10-Step Comparison, ~16 Chars/Step Each)
+## Resulting Metrics (Fair 50-Step Comparison, ~16 Chars/Step Each)
 
 Measured sequentially on **Apple M5 (10 cores, 16 GB RAM, macOS, Python 3.13)** using CodeCarbon offline mode (France grid, `FRA`). `microgpt_char` uses `block_size = 16` characters while both BPE models use `block_size = 4` tokens (~16–18 characters), so all three process an equal text budget per step.
 
@@ -26,17 +26,17 @@ Measured sequentially on **Apple M5 (10 cores, 16 GB RAM, macOS, Python 3.13)** 
 | **Vocabulary Size** | 76 | 50,257 | **5,950** | 8.4× smaller |
 | **Parameters** | 5,760 | 1,611,360 | **193,536** | 8.3× smaller |
 | **Block Size (tokens)** | 16 (~16 chars) | 4 (~16–18 chars) | 4 (~16–18 chars) | equal text budget |
-| **Training Steps** | 10 | 10 | 10 | same (10) |
-| **Train Loss (1 → 10)** | 4.50 → 3.17 | 10.76 → 8.95 | **8.75 → 6.54** | −2.41 better |
-| **Test Avg Loss** | 3.4385 (50 stories) | 10.2449 (3 stories) | **8.1026** (3 stories) | −2.1423 |
-| **Test Perplexity** | 31.14 | 28,137.74 | **3,303.18** | **8.5× lower** |
-| **Training Duration** | **1.68 s** (0.17 s/step) | 110.01 s (11.00 s/step) | 9.82 s (0.98 s/step) | **11.2× faster** |
-| **Total Energy** | **19.5 J** | 1,384.5 J | 116.4 J | **11.9× less (−91.6%)** |
-| **Energy per Step** | **1.95 J/step** | 138.45 J/step | 11.64 J/step | **11.9× less** |
-| **CPU / RAM Energy** | **14.5 / 5.0 J** | 1,054.5 / 330.0 J | 87.0 / 29.4 J | 12.1× less CPU |
-| **CO₂ Emissions (FRA)** | **0.22 µg CO₂eq** | 15.94 µg CO₂eq | 1.34 µg CO₂eq | **11.9× less** |
+| **Training Steps** | 50 | 50 | 50 | same (50) |
+| **Train Loss (1 → 50)** | 4.50 → 0.26 | 10.76 → 0.38 | **8.75 → 0.30** | −0.08 better |
+| **Test Avg Loss** | 1.3971 (50 stories) | 7.4886 (3 stories) | **6.4090** (3 stories) | −1.0796 |
+| **Test Perplexity** | 4.04 | 1,787.49 | **607.26** | **2.9× lower** |
+| **Training Duration** | **10.42 s** (0.21 s/step) | 534.27 s (10.69 s/step) | 53.50 s (1.07 s/step) | **10.0× faster** |
+| **Total Energy** | **134.0 J** | 6,719.4 J | 651.4 J | **10.3× less (−90.3%)** |
+| **Energy per Step** | **2.68 J/step** | 134.39 J/step | 13.03 J/step | **10.3× less** |
+| **CPU / RAM Energy** | **102.8 / 31.2 J** | 5,116.6 / 1,602.8 J | 490.9 / 160.5 J | 10.4× less CPU |
+| **CO₂ Emissions (FRA)** | **1.54 µg CO₂eq** | 77.35 µg CO₂eq | 7.50 µg CO₂eq | **10.3× less** |
 
-> **Key takeaway:** At an equal ~16-character-per-step text budget, the full 50,257-token `gpt2` vocabulary consumes **70.9× more energy** than character-level (`1,384.5 J` vs `19.5 J`) because 99.8% of its parameters sit in `wte` + `lm_head`. Pruning `tiktoken` to only the **5,950 tokens** present in `TinyStories` cuts BPE energy by **91.6%** (11.9× less, down to `116.4 J` — 6.0× char) while reducing test perplexity **8.5×**.
+> **Key takeaway:** At an equal ~16-character-per-step text budget over 50 steps, all three models learn to generate `"Once upon a time"`, but the full 50,257-token `gpt2` vocabulary consumes **50.1× more energy** than character-level (`6,719.4 J` vs `134.0 J`) because 99.8% of its parameters sit in `wte` + `lm_head`. Pruning `tiktoken` to only the **5,950 tokens** present in `TinyStories` cuts BPE energy by **90.3%** (10.3× less, down to `651.4 J` — 4.9× char) while reducing test perplexity **2.9×**.
 
 Saved raw outputs:
 - [`emissions.csv`](emissions.csv) — CodeCarbon energy, power, and emissions telemetry for all three runs
@@ -111,5 +111,5 @@ Starting from the original 200-line [`microgpt.py`](https://karpathy.github.io/2
 5. **Created the dataset-pruned `tiktoken` variant (`microgpt_tiktoken_pruned.py`)**
    - Duplicated `microgpt_tiktoken.py` and remapped the GPT-2 BPE token IDs to only the **5,950 unique tokens** actually appearing in `tinystories_train.txt` (`used_ids` + `t2i` lookup), keeping `block_size = 4` and `num_steps = 10` identical for a direct comparison.
 
-6. **Standardized all runs to 10 steps & built the HTML UI**
-   - Set `num_steps = 10` across all three scripts, ran them sequentially to collect clean CodeCarbon readings, and created [`metrics.html`](metrics.html) — a zero-dependency light/dark dashboard with interactive SVG loss curves, stacked CPU/RAM energy bars, and a responsive 3-way telemetry table.
+6. **Standardized all runs to 50 steps & built the HTML UI**
+   - Set `num_steps = 50` across all three scripts, ran them sequentially to collect clean CodeCarbon readings, and created [`metrics.html`](metrics.html) — a zero-dependency light/dark dashboard with interactive SVG loss curves, stacked CPU/RAM energy bars, and a responsive 3-way telemetry table.

@@ -166,7 +166,7 @@ def train():
     v = [0.0] * len(params) # second moment buffer
 
     # Repeat in sequence
-    num_steps = 10 # number of training steps
+    num_steps = 50 # number of training steps
     train_losses = []
     for step in range(num_steps):
 

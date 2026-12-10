@@ -436,7 +436,7 @@
     <header>
       <div>
         <h1>MicroGPT Training &amp; Energy Metrics</h1>
-        <p class="subtitle">TinyStories fair 10-step benchmark (~16 chars/step each): Char (block=16) vs Full Tiktoken (block=4) vs Pruned Tiktoken (block=4)</p>
+        <p class="subtitle">TinyStories fair 50-step benchmark (~16 chars/step each): Char (block=16) vs Full Tiktoken (block=4) vs Pruned Tiktoken (block=4)</p>
       </div>
       <div class="header-meta">
         <span class="badge"><span class="dot char"></span>microgpt_char</span>
@@ -509,47 +509,47 @@
         vocab_size: 76,
         num_params: 5760,
         block_size: 16,
-        num_steps: 10,
-        train_losses: [4.501822453189189,4.3983118285233385,4.158327882379574,4.143138063733067,4.238609725125871,3.593753207209908,3.454023349749091,3.5962005236537937,4.196852896266574,3.171399716067566],
-        final_train_loss: 3.171399716067566,
+        num_steps: 50,
+        train_losses: [4.501822453189189,4.3983118285233385,4.13744198767503,4.11366900409122,4.209150347831132,3.3862344039134533,3.120567140400222,3.3351935703084905,3.9789485116812795,2.222096998566946,1.929120799919779,2.663634656267433,2.5132087482393834,1.3913879429362475,1.2772012875071086,1.1440689648293862,1.0044728054874479,0.8708440497697187,0.7507649202686696,4.243484035413806,0.5987153723625702,2.3087498981203467,3.3448694122555254,0.5207251566323531,0.5030703291779407,0.4753246155441325,1.8455602660338715,0.4172779282313079,0.3894394779647761,0.35887498930824735,1.6620679724703369,0.3069447620640221,0.28534017949946133,3.6707989670605663,4.125898750932792,0.25792134569810826,0.25610234624560047,2.1750758176573,0.2501122197823614,1.743353840516192,1.4592610500223002,1.6311324369583904,1.9069535283507755,4.184370680202217,0.2612462868430417,0.26433251267621055,0.26504717597009303,0.2642899570847982,0.2628528999134225,0.26140001264834917],
+        final_train_loss: 0.26140001264834917,
         num_test: 50,
-        test_avg_loss: 3.438543735975581,
-        test_perplexity: 31.141574776218896
+        test_avg_loss: 1.3970978662891123,
+        test_perplexity: 4.043448295026062
       },
       tik: {
         model: "microgpt_tiktoken",
         vocab_size: 50257,
         num_params: 1611360,
         block_size: 4,
-        num_steps: 10,
-        train_losses: [10.761843491919475,10.952146801840287,10.61951261626378,10.50141485974508,10.539131967563161,9.746073348433754,9.4912653766606,9.511450033677011,11.095905655487659,8.953968214350041],
-        final_train_loss: 8.953968214350041,
+        num_steps: 50,
+        train_losses: [10.761843491919475,10.952146801840287,10.590402843059845,10.458098169351315,10.4942905892371,9.393408163421611,8.86137524430268,8.981651612901276,11.193914226140143,6.621820554074122,5.563674986803238,6.0356130630285225,4.851610494741246,1.7166293318858883,1.0053149520851314,0.642217831036486,0.4903994997625462,0.4640003271530944,0.4659075401498695,20.863751600182418,0.43266629524526823,3.3688600279092746,18.247122797172924,0.29866651779310827,0.3031836726787163,0.30894294986838094,1.3993915425123378,0.350945140074959,0.3816149659539289,0.40057267105057115,1.0223775783559983,0.42908149879982355,0.4313283951862277,11.13236834361568,11.525216470763597,0.4466961100607433,0.45681827502819855,3.348807144299636,0.4395138414644708,1.0708194869493177,1.0663764897836794,1.0415148001984451,3.0567336344916924,12.37334985418949,0.3955661291270352,0.3987412078008438,0.39633229086576505,0.3909135895896573,0.3846780007059881,0.3793372884484971],
+        final_train_loss: 0.3793372884484971,
         num_test: 3,
-        test_avg_loss: 10.244867091302327,
-        test_perplexity: 28137.742154824504
+        test_avg_loss: 7.48856643069668,
+        test_perplexity: 1787.487766621586
       },
       pruned: {
         model: "microgpt_tiktoken_pruned",
         vocab_size: 5950,
         num_params: 193536,
         block_size: 4,
-        num_steps: 10,
-        train_losses: [8.753885839390268,8.66992673463457,8.332622412909672,8.008624640041443,8.178499407519297,7.401249060857703,7.128709929217809,7.2079137404690865,8.529685301030897,6.543792773614998],
-        final_train_loss: 6.543792773614998,
+        num_steps: 50,
+        train_losses: [8.753885839390268,8.66992673463457,8.302891890958199,7.957255506860072,8.097406102074316,7.020392471609668,6.444115770072902,6.549559141758967,8.592222291378041,3.9043145224440554,2.8992438612567097,4.061036208097518,3.846010158827963,1.6681197837402666,1.200027148314978,0.8019524388382402,0.6103017433519418,0.5864724034969294,0.6198111702500302,12.652765405626152,0.627328820823633,2.7209118512297232,10.53254527767385,0.6265593688280291,0.6918387790338106,0.7060272173720129,2.279377734629999,0.5933169613961473,0.5120355052228718,0.43684710656724557,1.454272628770653,0.3352558858367719,0.3031144843930975,9.055971882394275,8.945376591264171,0.27302550387992375,0.2747966542328232,2.5379147619326115,0.27396646557835885,1.1157773592906899,1.0928779740459769,1.0473752086126975,2.327558295731837,10.242637705215039,0.297147548219408,0.30209551971376375,0.30353312358371665,0.30275740731602424,0.30091733115698405,0.2989722062811261],
+        final_train_loss: 0.2989722062811261,
         num_test: 3,
-        test_avg_loss: 8.102640591317767,
-        test_perplexity: 3303.178914902309
+        test_avg_loss: 6.408960299531187,
+        test_perplexity: 607.2619821620111
       },
       emissions: {
         microgpt_char: {
-          timestamp: "2026-12-10T10:48:13",
-          duration: 1.6782532089855522,
-          emissions: 2.247323076013381e-07,
-          cpu_power: 8.609748921531924,
+          timestamp: "2026-12-10T11:33:28",
+          duration: 10.421554416185245,
+          emissions: 1.5425104058726472e-06,
+          cpu_power: 9.187616092817834,
           ram_power: 3.0,
-          cpu_energy: 4.034920010726432e-06,
-          ram_energy: 1.388156910155279e-06,
-          energy_consumed: 5.423076920881711e-06,
+          cpu_energy: 2.854968926679599e-05,
+          ram_energy: 8.673052187659779e-06,
+          energy_consumed: 3.722274145445577e-05,
           country_name: "France",
           country_iso_code: "FRA",
           os: "macOS-26.2-arm64-arm-64bit-Mach-O",
@@ -557,18 +557,18 @@
           cpu_count: 10,
           cpu_model: "Apple M5",
           ram_total_size: 16.0,
-          cpu_utilization_percent: 0.0,
-          ram_used_gb: 5.9028472900390625
+          cpu_utilization_percent: 22.89,
+          ram_used_gb: 5.9355621337890625
         },
         microgpt_tiktoken: {
-          timestamp: "2026-12-10T10:14:44",
-          duration: 110.01346666598693,
-          emissions: 1.5937025289990754e-05,
-          cpu_power: 9.48230320066943,
+          timestamp: "2026-12-10T11:43:56",
+          duration: 534.2672410828527,
+          emissions: 7.734720029688917e-05,
+          cpu_power: 9.527801934307899,
           ram_power: 3.0,
-          cpu_energy: 0.00029290509965160336,
-          ram_energy: 9.167562645821212e-05,
-          energy_consumed: 0.0003845807261098155,
+          cpu_energy: 0.0014212689411502565,
+          ram_energy: 0.0004452175525005442,
+          energy_consumed: 0.0018664864936508005,
           country_name: "France",
           country_iso_code: "FRA",
           os: "macOS-26.2-arm64-arm-64bit-Mach-O",
@@ -576,18 +576,18 @@
           cpu_count: 10,
           cpu_model: "Apple M5",
           ram_total_size: 16.0,
-          cpu_utilization_percent: 21.044444444444444,
-          ram_used_gb: 5.29523679945204
+          cpu_utilization_percent: 20.52715053763441,
+          ram_used_gb: 5.506301059517809
         },
         microgpt_tiktoken_pruned: {
-          timestamp: "2026-12-10T10:40:58",
-          duration: 9.819812499918044,
-          emissions: 1.340167365045483e-06,
-          cpu_power: 8.685116149768497,
+          timestamp: "2026-12-10T11:34:41",
+          duration: 53.50140245817602,
+          emissions: 7.498551141667925e-06,
+          cpu_power: 9.105920040262124,
           ram_power: 3.0,
-          cpu_energy: 2.4166659193425772e-05,
-          ram_energy: 8.173286874274103e-06,
-          energy_consumed: 3.233994606769988e-05,
+          cpu_energy: 0.0001363738430834753,
+          ram_energy: 4.457575010349198e-05,
+          energy_consumed: 0.0001809495931869673,
           country_name: "France",
           country_iso_code: "FRA",
           os: "macOS-26.2-arm64-arm-64bit-Mach-O",
@@ -595,8 +595,8 @@
           cpu_count: 10,
           cpu_model: "Apple M5",
           ram_total_size: 16.0,
-          cpu_utilization_percent: 14.133333333333333,
-          ram_used_gb: 5.5866546630859375
+          cpu_utilization_percent: 18.3,
+          ram_used_gb: 5.8056001483269455
         }
       }
     };
@@ -694,7 +694,7 @@
             ["tik", "Tiktoken", `${fmt(tJ, 1)} J · ${fmt(et.emissions * 1e6, 1)} µg`],
             ["pruned", "Pruned", `${fmt(pJ, 1)} J · ${fmt(ep.emissions * 1e6, 2)} µg`]
           ],
-          note: `10 steps each on ${ec.country_name} (${ec.country_iso_code}) electricity grid`
+          note: `${c.num_steps} steps each on ${ec.country_name} (${ec.country_iso_code}) electricity grid`
         },
         {
           label: "Model Footprint",
@@ -895,8 +895,8 @@
         ["Vocabulary Size", fmtInt(c.vocab_size), fmtInt(t.vocab_size), fmtInt(p.vocab_size), `${fmt(t.vocab_size / p.vocab_size, 1)}× smaller`],
         ["Parameters", fmtInt(c.num_params), fmtInt(t.num_params), fmtInt(p.num_params), `${fmt(t.num_params / p.num_params, 1)}× smaller`],
         ["Block Size (tokens)", fmtInt(c.block_size), fmtInt(t.block_size), fmtInt(p.block_size), "same (4)"],
-        ["Training Steps", fmtInt(c.num_steps), fmtInt(t.num_steps), fmtInt(p.num_steps), "same (10)"],
-        ["Train Loss (1 → 10)", `${fmt(c.train_losses[0], 2)} → ${fmt(c.final_train_loss, 2)}`, `${fmt(t.train_losses[0], 2)} → ${fmt(t.final_train_loss, 2)}`, `${fmt(p.train_losses[0], 2)} → ${fmt(p.final_train_loss, 2)}`, `${fmt(p.final_train_loss - t.final_train_loss, 2)}`],
+        ["Training Steps", fmtInt(c.num_steps), fmtInt(t.num_steps), fmtInt(p.num_steps), `same (${c.num_steps})`],
+        [`Train Loss (1 → ${c.num_steps})`, `${fmt(c.train_losses[0], 2)} → ${fmt(c.final_train_loss, 2)}`, `${fmt(t.train_losses[0], 2)} → ${fmt(t.final_train_loss, 2)}`, `${fmt(p.train_losses[0], 2)} → ${fmt(p.final_train_loss, 2)}`, `${fmt(p.final_train_loss - t.final_train_loss, 2)}`],
         ["Test Avg Loss", fmt(c.test_avg_loss, 4), fmt(t.test_avg_loss, 4), fmt(p.test_avg_loss, 4), `${fmt(p.test_avg_loss - t.test_avg_loss, 4)}`],
         ["Test Perplexity", fmt(c.test_perplexity, 2), fmt(t.test_perplexity, 2), fmt(p.test_perplexity, 2), `${fmt(t.test_perplexity / p.test_perplexity, 1)}× lower`],
         ["Training Duration", `${fmt(ec.duration)} s`, `${fmt(et.duration)} s`, `${fmt(ep.duration)} s`, `${fmt(et.duration / ep.duration, 1)}× faster`],
