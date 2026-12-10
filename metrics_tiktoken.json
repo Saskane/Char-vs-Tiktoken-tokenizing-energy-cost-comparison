@@ -1,0 +1,16 @@
+{
+  "model": "microgpt_tiktoken",
+  "vocab_size": 50257,
+  "num_params": 1611360,
+  "block_size": 4,
+  "num_steps": 3,
+  "train_losses": [
+    10.761843491919475,
+    10.952146801840287,
+    10.704918883754205
+  ],
+  "final_train_loss": 10.704918883754205,
+  "num_test": 3,
+  "test_avg_loss": 10.792518888282345,
+  "test_perplexity": 48655.439406566606
+}

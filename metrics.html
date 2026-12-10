@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>MicroGPT Metrics — Char vs Tiktoken</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      --bg: light-dark(#f6f7f9, #0d1117);
+      --surface: light-dark(#ffffff, #161b22);
+      --surface-subtle: light-dark(#f0f2f6, #1c222b);
+      --border: light-dark(#dfe3ea, #2d3542);
+      --text: light-dark(#141923, #e6edf3);
+      --text-muted: light-dark(#596375, #8b949e);
+
+      --char: light-dark(#0f766e, #2dd4bf);
+      --char-soft: light-dark(rgba(15, 118, 110, 0.12), rgba(45, 212, 191, 0.16));
+      --tik: light-dark(#6d28d9, #a78bfa);
+      --tik-soft: light-dark(rgba(109, 40, 217, 0.12), rgba(167, 139, 250, 0.18));
+      --ram: light-dark(#d97706, #fbbf24);
+      --accent: light-dark(#0f766e, #2dd4bf);
+
+      accent-color: var(--accent);
+      --radius: 12px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-inline-size: 1180px;
+      margin-inline: auto;
+      padding: clamp(1rem, 2.5vw, 2rem);
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      border-block-end: 1px solid var(--border);
+      padding-block-end: 1rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0.25rem 0 0;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .dot {
+      inline-size: 8px;
+      block-size: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot.char { background: var(--char); }
+    .dot.tik { background: var(--tik); }
+    .dot.ram { background: var(--ram); }
+
+    button {
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.38rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+    button:hover { background: var(--surface-subtle); }
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.25rem;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin: 0 0 0.7rem;
+    }
+
+    .kpi-pair {
+      display: grid;
+      gap: 0.45rem;
+    }
+
+    .kpi-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .kpi-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .kpi-note {
+      margin: 0.65rem 0 0;
+      padding-block-start: 0.55rem;
+      border-block-start: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Charts layout */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+      gap: 1rem;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-block-end: 0.9rem;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .segmented button[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .chart-box {
+      position: relative;
+      inline-size: 100%;
+    }
+
+    .chart-box svg {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+      overflow: visible;
+    }
+
+    .tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.4rem 0.65rem;
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      white-space: nowrap;
+      z-index: 5;
+    }
+
+    /* Bar comparisons */
+    .bars {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .bar-group {
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    .bar-group-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 78px 1fr 105px;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.82rem;
+    }
+
+    .bar-track {
+      block-size: 14px;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .bar-fill {
+      block-size: 100%;
+      border-radius: 999px;
+    }
+    .bar-fill.char { background: var(--char); }
+    .bar-fill.tik { background: var(--tik); }
+    .bar-fill.ram { background: var(--ram); border-radius: 0 999px 999px 0; }
+    .bar-fill.cpu { border-radius: 999px 0 0 999px; }
+
+    .bar-num {
+      text-align: end;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-block-start: 0.5rem;
+    }
+
+    /* Responsive semantic table (modern-web-guidance: responsive-table) */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(560px, 75vh);
+      container-type: inline-size;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .table-wrapper:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    table {
+      inline-size: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.86rem;
+      --label-1: "Metric";
+      --label-2: "microgpt_char";
+      --label-3: "microgpt_tiktoken";
+      --label-4: "Ratio / Delta";
+    }
+
+    caption {
+      text-align: start;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 0.85rem 1rem;
+      background: var(--surface);
+      border-block-end: 1px solid var(--border);
+    }
+
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--surface-subtle);
+    }
+
+    th, td {
+      padding: 0.65rem 1rem;
+      text-align: start;
+      border-block-end: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    thead th {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: var(--surface);
+      font-weight: 600;
+    }
+
+    tbody tr:last-child th,
+    tbody tr:last-child td {
+      border-block-end: none;
+    }
+
+    td.num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    td.delta {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+    }
+
+    @container (width < 600px) {
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { display: none; }
+      tr {
+        margin-block-end: 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        background: var(--surface-subtle);
+      }
+      td {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        white-space: normal;
+      }
+      td:nth-child(2)::before { content: var(--label-2) ": "; color: var(--text-muted); font-family: var(--font-sans); }
+      td:nth-child(3)::before { content: var(--label-3) ": "; color: var(--text-muted); font-family: var(--font-sans); }
+      td:nth-child(4)::before { content: var(--label-4) ": "; color: var(--text-muted); font-family: var(--font-sans); }
+    }
+
+    footer {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div>
+        <h1>MicroGPT Training &amp; Energy Metrics</h1>
+        <p class="subtitle">TinyStories benchmark comparing Character-level vs GPT-2 Tiktoken BPE in pure Python (CodeCarbon)</p>
+      </div>
+      <div class="header-meta">
+        <span class="badge"><span class="dot char"></span>microgpt_char</span>
+        <span class="badge"><span class="dot tik"></span>microgpt_tiktoken</span>
+        <span class="badge" id="source-badge">Embedded snapshot</span>
+        <button type="button" id="reload-btn">Reload local files</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid" id="kpi-grid" aria-label="Key metrics"></section>
+
+    <section class="charts-grid" aria-label="Visualizations">
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">Training Loss Curve</h2>
+          <div class="segmented" role="group" aria-label="Model loss view">
+            <button type="button" data-loss-view="char" aria-pressed="true">Char (100 steps)</button>
+            <button type="button" data-loss-view="tik" aria-pressed="false">Tiktoken (3 steps)</button>
+          </div>
+        </div>
+        <div class="chart-box" id="loss-chart-box">
+          <div class="tooltip" id="loss-tooltip"></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">Energy &amp; Compute Cost</h2>
+        </div>
+        <div class="bars" id="bars-container"></div>
+        <div class="legend">
+          <span><span class="dot char"></span> Char (CPU)</span>
+          <span><span class="dot tik"></span> Tiktoken (CPU)</span>
+          <span><span class="dot ram"></span> RAM Energy</span>
+        </div>
+      </article>
+    </section>
+
+    <section class="card" aria-label="Full metrics comparison">
+      <div tabindex="0" role="region" aria-labelledby="metrics-table-caption" class="table-wrapper">
+        <table>
+          <caption id="metrics-table-caption">Full Training, Evaluation &amp; CodeCarbon Telemetry</caption>
+          <thead>
+            <tr>
+              <th scope="col">Metric</th>
+              <th scope="col">microgpt_char</th>
+              <th scope="col">microgpt_tiktoken</th>
+              <th scope="col">Ratio / Delta</th>
+            </tr>
+          </thead>
+          <tbody id="metrics-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <span id="hardware-info"></span>
+      <span>Tip: run <code>python3 -m http.server</code> in this folder to auto-load updated JSON/CSV files.</span>
+    </footer>
+  </main>
+
+  <script>
+    // Embedded fallback snapshot from the latest run so the UI works even via file://
+    const FALLBACK = {
+      char: {
+        model: "microgpt_char",
+        vocab_size: 76,
+        num_params: 6528,
+        block_size: 64,
+        num_steps: 100,
+        train_losses: [4.372083138244245,4.28111259138573,4.193952577236371,4.159812561264116,4.055364488516215,3.6975530910377414,3.465366685706373,3.275304687087207,3.520191534984782,2.865321946437624,2.7901092768851568,2.8475948677530525,2.770417819584049,2.569897488152245,2.686444631552027,2.315441544330211,2.268482358826655,2.266193968127389,2.174318757642977,2.9906274525868572,2.3642884792331245,2.8535062358091414,2.899496218901683,2.325744196413923,2.117902298089655,2.005060574435296,2.437603409182705,2.178053132972195,2.1198801843141455,1.6964800981866714,2.5168245131032756,1.6208684212518465,1.8962728260909785,2.691581240051001,2.7969127434186856,1.652624932531348,1.623698229590657,2.317031743796531,2.082124211246309,2.5198764657449018,2.463118020470133,2.466740832864196,1.929274537861174,2.86940051609722,2.026325076170101,2.092715226721819,1.732551509666591,1.7632423597565599,2.0302947958819764,1.5443013548829323,1.769469054792792,1.8549620834375649,1.631516822254886,2.1764262166389727,2.5333970632256997,2.3507008577281243,1.213104322498057,1.2935590929770395,1.936432762810374,2.299181270952155,1.7045067748386726,2.8071383472433826,1.2134342187969434,1.7477565029265958,1.6198712144005365,2.404306930451583,2.794058580901193,1.1090957674603352,1.4422648151299113,1.4484449133737098,1.5388774974512334,1.554940184703125,1.8341320798536218,2.655762335864729,2.927836346380286,2.057125521414572,2.7730611089570485,1.607830677031702,1.2917901179701068,1.662642363892126,2.6479541571005774,2.112908269984267,3.0435679946359158,2.651071596016246,2.021355808083303,1.6646828214224874,1.668895838942236,2.2066626889944256,1.448547642584981,1.2330882465470276,2.3925284796108035,1.8690442008155612,1.3591829432636373,1.446106181497905,1.6996155336166259,1.8100470482747193,2.4581321417352546,2.431617165331299,2.555710697728231,1.3201996114994548],
+        final_train_loss: 1.3201996114994548,
+        num_test: 50,
+        test_avg_loss: 1.8946367590294704,
+        test_perplexity: 6.6501323653226745
+      },
+      tik: {
+        model: "microgpt_tiktoken",
+        vocab_size: 50257,
+        num_params: 1611360,
+        block_size: 4,
+        num_steps: 3,
+        train_losses: [10.761843491919475, 10.952146801840287, 10.704918883754205],
+        final_train_loss: 10.704918883754205,
+        num_test: 3,
+        test_avg_loss: 10.792518888282345,
+        test_perplexity: 48655.439406566606
+      },
+      emissions: {
+        microgpt_char: {
+          timestamp: "2026-12-10T10:00:23",
+          duration: 200.15246245916933,
+          emissions: 2.948848450574599e-05,
+          cpu_power: 9.651860132061348,
+          ram_power: 3.0,
+          cpu_energy: 0.0005448025139153492,
+          ram_energy: 0.00016679218940863697,
+          energy_consumed: 0.0007115947033239863,
+          country_name: "France",
+          country_iso_code: "FRA",
+          os: "macOS-26.2-arm64-arm-64bit-Mach-O",
+          python_version: "3.13.0",
+          cpu_count: 10,
+          cpu_model: "Apple M5",
+          ram_total_size: 16.0,
+          cpu_utilization_percent: 20.324,
+          ram_used_gb: 5.608438949584961
+        },
+        microgpt_tiktoken: {
+          timestamp: "2026-12-10T10:02:29",
+          duration: 28.74880662513897,
+          emissions: 4.059093300316466e-06,
+          cpu_power: 9.013733560283148,
+          ram_power: 3.0,
+          cpu_energy: 7.400596940356082e-05,
+          ram_energy: 2.3945123750794058e-05,
+          energy_consumed: 9.795109315435489e-05,
+          country_name: "France",
+          country_iso_code: "FRA",
+          os: "macOS-26.2-arm64-arm-64bit-Mach-O",
+          python_version: "3.13.0",
+          cpu_count: 10,
+          cpu_model: "Apple M5",
+          ram_total_size: 16.0,
+          cpu_utilization_percent: 18.833333333333332,
+          ram_used_gb: 5.35593014671689
+        }
+      }
+    };
+
+    const KWH_TO_J = 3_600_000;
+    let state = structuredClone(FALLBACK);
+    let lossView = "char";
+
+    function parseCSV(text) {
+      const lines = text.trim().split(/\r?\n/);
+      if (lines.length < 2) return {};
+      const headers = lines[0].split(",");
+      const byProject = {};
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(",");
+        const row = {};
+        headers.forEach((h, idx) => {
+          const v = cols[idx] ?? "";
+          const num = Number(v);
+          row[h] = v !== "" && !Number.isNaN(num) ? num : v;
+        });
+        if (row.project_name) byProject[row.project_name] = row;
+      }
+      return byProject;
+    }
+
+    async function loadLiveFiles() {
+      const badge = document.getElementById("source-badge");
+      try {
+        const [cRes, tRes, eRes] = await Promise.all([
+          fetch("metrics_char.json", { cache: "no-store" }),
+          fetch("metrics_tiktoken.json", { cache: "no-store" }),
+          fetch("emissions.csv", { cache: "no-store" })
+        ]);
+        if (!cRes.ok || !tRes.ok || !eRes.ok) throw new Error("HTTP error");
+        const [char, tik, csvText] = await Promise.all([cRes.json(), tRes.json(), eRes.text()]);
+        const emissions = parseCSV(csvText);
+        if (emissions.microgpt_char && emissions.microgpt_tiktoken) {
+          state = { char, tik, emissions };
+          badge.textContent = "Live from local files";
+          render();
+          return;
+        }
+      } catch (_) {
+        badge.textContent = "Embedded snapshot";
+      }
+      render();
+    }
+
+    function fmt(n, digits = 2) {
+      return Number(n).toLocaleString(undefined, {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+      });
+    }
+
+    function fmtInt(n) {
+      return Math.round(n).toLocaleString();
+    }
+
+    function renderKPIs() {
+      const c = state.char, t = state.tik;
+      const ec = state.emissions.microgpt_char;
+      const et = state.emissions.microgpt_tiktoken;
+
+      const cJ = ec.energy_consumed * KWH_TO_J;
+      const tJ = et.energy_consumed * KWH_TO_J;
+      const cJStep = cJ / Math.max(c.num_steps, 1);
+      const tJStep = tJ / Math.max(t.num_steps, 1);
+      const jRatio = tJStep / cJStep;
+
+      const cards = [
+        {
+          label: "Energy per Step",
+          cVal: `${fmt(cJStep)} J`,
+          tVal: `${fmt(tJStep)} J`,
+          note: `Tiktoken uses ${fmt(jRatio)}× more energy/step even at 16× shorter block_size`
+        },
+        {
+          label: "Total Energy & CO₂eq",
+          cVal: `${fmt(cJ, 1)} J`,
+          tVal: `${fmt(tJ, 1)} J`,
+          note: `CO₂eq (${ec.country_iso_code}): ${fmt(ec.emissions * 1e6, 2)} µg vs ${fmt(et.emissions * 1e6, 2)} µg`
+        },
+        {
+          label: "Model Footprint",
+          cVal: `${fmtInt(c.num_params)} params`,
+          tVal: `${fmtInt(t.num_params)} params`,
+          note: `Vocab: ${fmtInt(c.vocab_size)} vs ${fmtInt(t.vocab_size)} (${fmt(t.num_params / c.num_params, 0)}× params)`
+        },
+        {
+          label: "Test Loss & Perplexity",
+          cVal: `${fmt(c.test_avg_loss, 3)} / ${fmt(c.test_perplexity, 2)}`,
+          tVal: `${fmt(t.test_avg_loss, 3)} / ${fmtInt(t.test_perplexity)}`,
+          note: `Evaluated on ${c.num_test} vs ${t.num_test} TinyStories valid docs`
+        }
+      ];
+
+      document.getElementById("kpi-grid").innerHTML = cards.map(card => `
+        <article class="card">
+          <p class="kpi-label">${card.label}</p>
+          <div class="kpi-pair">
+            <div class="kpi-row">
+              <span class="kpi-tag"><span class="dot char"></span>Char</span>
+              <span class="kpi-val">${card.cVal}</span>
+            </div>
+            <div class="kpi-row">
+              <span class="kpi-tag"><span class="dot tik"></span>Tiktoken</span>
+              <span class="kpi-val">${card.tVal}</span>
+            </div>
+          </div>
+          <p class="kpi-note">${card.note}</p>
+        </article>
+      `).join("");
+    }
+
+    function renderLossChart() {
+      const box = document.getElementById("loss-chart-box");
+      const tooltip = document.getElementById("loss-tooltip");
+      const model = lossView === "char" ? state.char : state.tik;
+      const losses = model.train_losses;
+      const color = lossView === "char" ? "var(--char)" : "var(--tik)";
+      const soft = lossView === "char" ? "var(--char-soft)" : "var(--tik-soft)";
+
+      const W = 540, H = 250;
+      const pad = { top: 18, right: 18, bottom: 34, left: 46 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      const minY = Math.min(...losses, model.test_avg_loss) * 0.94;
+      const maxY = Math.max(...losses, model.test_avg_loss) * 1.04;
+      const spanY = Math.max(maxY - minY, 0.01);
+
+      const xOf = i => pad.left + (losses.length === 1 ? plotW / 2 : (i / (losses.length - 1)) * plotW);
+      const yOf = v => pad.top + (1 - (v - minY) / spanY) * plotH;
+
+      const pts = losses.map((v, i) => [xOf(i), yOf(v)]);
+      const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+      const areaPath = `${linePath} L${pts[pts.length - 1][0].toFixed(1)},${(pad.top + plotH).toFixed(1)} L${pts[0][0].toFixed(1)},${(pad.top + plotH).toFixed(1)} Z`;
+
+      // Moving average for char (window 7)
+      let maPath = "";
+      if (losses.length >= 7) {
+        const maPts = losses.map((_, i) => {
+          const start = Math.max(0, i - 6);
+          const slice = losses.slice(start, i + 1);
+          const avg = slice.reduce((a, b) => a + b, 0) / slice.length;
+          return [xOf(i), yOf(avg)];
+        });
+        maPath = maPts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+      }
+
+      const yTicks = 4;
+      const gridLines = Array.from({ length: yTicks + 1 }, (_, i) => {
+        const val = minY + (i / yTicks) * spanY;
+        const y = yOf(val);
+        return `
+          <line x1="${pad.left}" x2="${W - pad.right}" y1="${y}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 3" />
+          <text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" fill="var(--text-muted)" font-size="11" font-family="var(--font-mono)">${val.toFixed(2)}</text>
+        `;
+      }).join("");
+
+      const testY = yOf(model.test_avg_loss);
+      const dots = losses.length <= 10
+        ? pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="${color}" />`).join("")
+        : "";
+
+      box.querySelector("svg")?.remove();
+      box.insertAdjacentHTML("afterbegin", `
+        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Training loss chart for ${model.model}">
+          ${gridLines}
+          <path d="${areaPath}" fill="${soft}" />
+          <path d="${linePath}" fill="none" stroke="${color}" stroke-width="${losses.length > 20 ? 1.6 : 2.4}" stroke-opacity="${losses.length > 20 ? 0.55 : 1}" />
+          ${maPath ? `<path d="${maPath}" fill="none" stroke="${color}" stroke-width="2.4" />` : ""}
+          <line x1="${pad.left}" x2="${W - pad.right}" y1="${testY}" y2="${testY}" stroke="${color}" stroke-dasharray="6 4" stroke-width="1.3" />
+          <text x="${W - pad.right}" y="${Math.max(pad.top + 11, testY - 5)}" text-anchor="end" fill="${color}" font-size="11" font-weight="600" font-family="var(--font-mono)">test avg ${model.test_avg_loss.toFixed(3)}</text>
+          ${dots}
+          <line id="hover-line" x1="0" x2="0" y1="${pad.top}" y2="${pad.top + plotH}" stroke="var(--text-muted)" stroke-dasharray="2 2" opacity="0" />
+          <circle id="hover-dot" cx="0" cy="0" r="4.5" fill="${color}" stroke="var(--surface)" stroke-width="2" opacity="0" />
+          <text x="${pad.left}" y="${H - 8}" fill="var(--text-muted)" font-size="11" font-family="var(--font-mono)">Step 1</text>
+          <text x="${W - pad.right}" y="${H - 8}" text-anchor="end" fill="var(--text-muted)" font-size="11" font-family="var(--font-mono)">Step ${losses.length}</text>
+          <rect id="hover-area" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" />
+        </svg>
+      `);
+
+      const svg = box.querySelector("svg");
+      const hoverArea = svg.getElementById("hover-area");
+      const hoverLine = svg.getElementById("hover-line");
+      const hoverDot = svg.getElementById("hover-dot");
+
+      hoverArea.addEventListener("pointermove", e => {
+        const rect = svg.getBoundingClientRect();
+        const relX = ((e.clientX - rect.left) / rect.width) * W;
+        const t = Math.max(0, Math.min(1, (relX - pad.left) / plotW));
+        const idx = Math.round(t * (losses.length - 1));
+        const [px, py] = pts[idx];
+        hoverLine.setAttribute("x1", px);
+        hoverLine.setAttribute("x2", px);
+        hoverLine.setAttribute("opacity", "1");
+        hoverDot.setAttribute("cx", px);
+        hoverDot.setAttribute("cy", py);
+        hoverDot.setAttribute("opacity", "1");
+
+        tooltip.textContent = `step ${idx + 1}/${losses.length} · loss ${losses[idx].toFixed(4)}`;
+        tooltip.style.opacity = "1";
+        const leftPct = (px / W) * 100;
+        tooltip.style.left = leftPct > 65 ? `calc(${leftPct}% - 155px)` : `calc(${leftPct}% + 10px)`;
+        tooltip.style.top = `${Math.max(4, (py / H) * rect.height - 28)}px`;
+      });
+
+      hoverArea.addEventListener("pointerleave", () => {
+        hoverLine.setAttribute("opacity", "0");
+        hoverDot.setAttribute("opacity", "0");
+        tooltip.style.opacity = "0";
+      });
+    }
+
+    function renderBars() {
+      const c = state.char, t = state.tik;
+      const ec = state.emissions.microgpt_char;
+      const et = state.emissions.microgpt_tiktoken;
+
+      const cJStep = (ec.energy_consumed * KWH_TO_J) / c.num_steps;
+      const tJStep = (et.energy_consumed * KWH_TO_J) / t.num_steps;
+      const cSecStep = ec.duration / c.num_steps;
+      const tSecStep = et.duration / t.num_steps;
+
+      const maxJStep = Math.max(cJStep, tJStep);
+      const maxSecStep = Math.max(cSecStep, tSecStep);
+      const maxTotalJ = Math.max(ec.energy_consumed, et.energy_consumed) * KWH_TO_J;
+
+      const cCpuPct = (ec.cpu_energy * KWH_TO_J / maxTotalJ) * 100;
+      const cRamPct = (ec.ram_energy * KWH_TO_J / maxTotalJ) * 100;
+      const tCpuPct = (et.cpu_energy * KWH_TO_J / maxTotalJ) * 100;
+      const tRamPct = (et.ram_energy * KWH_TO_J / maxTotalJ) * 100;
+
+      document.getElementById("bars-container").innerHTML = `
+        <div class="bar-group">
+          <div class="bar-group-title">Energy per Training Step (Joules / step)</div>
+          <div class="bar-row">
+            <span>Char</span>
+            <div class="bar-track"><div class="bar-fill char" style="width:${(cJStep / maxJStep) * 100}%"></div></div>
+            <span class="bar-num">${fmt(cJStep)} J</span>
+          </div>
+          <div class="bar-row">
+            <span>Tiktoken</span>
+            <div class="bar-track"><div class="bar-fill tik" style="width:${(tJStep / maxJStep) * 100}%"></div></div>
+            <span class="bar-num">${fmt(tJStep)} J</span>
+          </div>
+        </div>
+
+        <div class="bar-group">
+          <div class="bar-group-title">Wall Time per Step (seconds / step)</div>
+          <div class="bar-row">
+            <span>Char</span>
+            <div class="bar-track"><div class="bar-fill char" style="width:${(cSecStep / maxSecStep) * 100}%"></div></div>
+            <span class="bar-num">${fmt(cSecStep)} s</span>
+          </div>
+          <div class="bar-row">
+            <span>Tiktoken</span>
+            <div class="bar-track"><div class="bar-fill tik" style="width:${(tSecStep / maxSecStep) * 100}%"></div></div>
+            <span class="bar-num">${fmt(tSecStep)} s</span>
+          </div>
+        </div>
+
+        <div class="bar-group">
+          <div class="bar-group-title">Total Run Energy Breakdown (CPU + RAM Joules)</div>
+          <div class="bar-row">
+            <span>Char</span>
+            <div class="bar-track">
+              <div class="bar-fill char cpu" style="width:${cCpuPct}%"></div>
+              <div class="bar-fill ram" style="width:${cRamPct}%"></div>
+            </div>
+            <span class="bar-num">${fmt(ec.energy_consumed * KWH_TO_J, 1)} J</span>
+          </div>
+          <div class="bar-row">
+            <span>Tiktoken</span>
+            <div class="bar-track">
+              <div class="bar-fill tik cpu" style="width:${tCpuPct}%"></div>
+              <div class="bar-fill ram" style="width:${tRamPct}%"></div>
+            </div>
+            <span class="bar-num">${fmt(et.energy_consumed * KWH_TO_J, 1)} J</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTable() {
+      const c = state.char, t = state.tik;
+      const ec = state.emissions.microgpt_char;
+      const et = state.emissions.microgpt_tiktoken;
+
+      const cJ = ec.energy_consumed * KWH_TO_J;
+      const tJ = et.energy_consumed * KWH_TO_J;
+
+      const rows = [
+        ["Vocabulary Size", fmtInt(c.vocab_size), fmtInt(t.vocab_size), `${fmt(t.vocab_size / c.vocab_size, 1)}×`],
+        ["Parameters", fmtInt(c.num_params), fmtInt(t.num_params), `${fmt(t.num_params / c.num_params, 1)}×`],
+        ["Block Size (tokens)", fmtInt(c.block_size), fmtInt(t.block_size), `${fmt(t.block_size / c.block_size, 3)}×`],
+        ["Training Steps", fmtInt(c.num_steps), fmtInt(t.num_steps), `${t.num_steps - c.num_steps}`],
+        ["Initial → Final Train Loss", `${fmt(c.train_losses[0], 4)} → ${fmt(c.final_train_loss, 4)}`, `${fmt(t.train_losses[0], 4)} → ${fmt(t.final_train_loss, 4)}`, `−${fmt(c.train_losses[0] - c.final_train_loss, 2)} vs −${fmt(t.train_losses[0] - t.final_train_loss, 2)}`],
+        ["Test Avg Loss", fmt(c.test_avg_loss, 4), fmt(t.test_avg_loss, 4), `+${fmt(t.test_avg_loss - c.test_avg_loss, 4)}`],
+        ["Test Perplexity", fmt(c.test_perplexity, 2), fmt(t.test_perplexity, 2), `${fmt(t.test_perplexity / c.test_perplexity, 0)}×`],
+        ["Training Duration", `${fmt(ec.duration)} s`, `${fmt(et.duration)} s`, `${fmt(et.duration / ec.duration, 2)}×`],
+        ["Duration / Step", `${fmt(ec.duration / c.num_steps)} s`, `${fmt(et.duration / t.num_steps)} s`, `${fmt((et.duration / t.num_steps) / (ec.duration / c.num_steps), 2)}×`],
+        ["Total Energy", `${fmt(cJ, 1)} J (${ec.energy_consumed.toExponential(2)} kWh)`, `${fmt(tJ, 1)} J (${et.energy_consumed.toExponential(2)} kWh)`, `${fmt(tJ / cJ, 2)}×`],
+        ["Energy / Step", `${fmt(cJ / c.num_steps)} J`, `${fmt(tJ / t.num_steps)} J`, `${fmt((tJ / t.num_steps) / (cJ / c.num_steps), 2)}×`],
+        ["CPU Energy", `${fmt(ec.cpu_energy * KWH_TO_J, 1)} J`, `${fmt(et.cpu_energy * KWH_TO_J, 1)} J`, `${fmt(et.cpu_energy / ec.cpu_energy, 2)}×`],
+        ["RAM Energy", `${fmt(ec.ram_energy * KWH_TO_J, 1)} J`, `${fmt(et.ram_energy * KWH_TO_J, 1)} J`, `${fmt(et.ram_energy / ec.ram_energy, 2)}×`],
+        ["Avg CPU / RAM Power", `${fmt(ec.cpu_power)} W / ${fmt(ec.ram_power)} W`, `${fmt(et.cpu_power)} W / ${fmt(et.ram_power)} W`, `${fmt(et.cpu_power - ec.cpu_power)} W CPU`],
+        ["CPU Utilization / RAM Used", `${fmt(ec.cpu_utilization_percent, 1)}% / ${fmt(ec.ram_used_gb, 2)} GB`, `${fmt(et.cpu_utilization_percent, 1)}% / ${fmt(et.ram_used_gb, 2)} GB`, `${fmt(et.ram_used_gb - ec.ram_used_gb, 2)} GB`],
+        ["CO₂ Emissions (FRA)", `${fmt(ec.emissions * 1e6, 2)} µg CO₂eq`, `${fmt(et.emissions * 1e6, 2)} µg CO₂eq`, `${fmt(et.emissions / ec.emissions, 2)}×`]
+      ];
+
+      document.getElementById("metrics-tbody").innerHTML = rows.map(([name, cVal, tVal, delta]) => `
+        <tr>
+          <th scope="row">${name}</th>
+          <td class="num">${cVal}</td>
+          <td class="num">${tVal}</td>
+          <td class="delta">${delta}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("hardware-info").textContent =
+        `Hardware: ${ec.cpu_model} (${ec.cpu_count} cores, ${ec.ram_total_size} GB RAM) · ${ec.os} · Python ${ec.python_version} · Grid: ${ec.country_name} (${ec.country_iso_code})`;
+    }
+
+    function render() {
+      renderKPIs();
+      renderLossChart();
+      renderBars();
+      renderTable();
+    }
+
+    document.querySelectorAll("[data-loss-view]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        lossView = btn.dataset.lossView;
+        document.querySelectorAll("[data-loss-view]").forEach(b =>
+          b.setAttribute("aria-pressed", String(b === btn))
+        );
+        renderLossChart();
+      });
+    });
+
+    document.getElementById("reload-btn").addEventListener("click", loadLiveFiles);
+    loadLiveFiles();
+  </script>
+</body>
+</html>
