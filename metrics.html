@@ -121,7 +121,7 @@
     /* KPI Grid */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 1rem;
     }
 
@@ -129,7 +129,8 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 1.1rem 1.2rem;
+      padding: 1.05rem 1.1rem;
+      min-inline-size: 0;
     }
 
     .kpi-label {
@@ -164,9 +165,10 @@
     .kpi-val {
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
-      font-size: 0.96rem;
+      font-size: 0.84rem;
       font-weight: 700;
       white-space: nowrap;
+      text-align: end;
     }
 
     .kpi-note {
@@ -312,9 +314,8 @@
 
     /* Responsive semantic table (modern-web-guidance: responsive-table) */
     .table-wrapper {
-      overflow: auto;
+      overflow-x: auto;
       max-inline-size: 100%;
-      max-block-size: min(600px, 78vh);
       container-type: inline-size;
       border-radius: 8px;
       border: 1px solid var(--border);
@@ -659,6 +660,12 @@
       return Math.round(n).toLocaleString();
     }
 
+    function fmtCompact(n) {
+      if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`;
+      if (n >= 10_000) return `${(n / 1_000).toFixed(1)}k`;
+      return fmtInt(n);
+    }
+
     function renderKPIs() {
       const c = state.char, t = state.tik, p = state.pruned;
       const ec = state.emissions.microgpt_char;
@@ -684,7 +691,7 @@
           label: "Total Energy & CO₂eq",
           rows: [
             ["char", "Char", `${fmt(cJ, 1)} J · ${fmt(ec.emissions * 1e6, 2)} µg`],
-            ["tik", "Tiktoken", `${fmt(tJ, 1)} J · ${fmt(et.emissions * 1e6, 2)} µg`],
+            ["tik", "Tiktoken", `${fmt(tJ, 1)} J · ${fmt(et.emissions * 1e6, 1)} µg`],
             ["pruned", "Pruned", `${fmt(pJ, 1)} J · ${fmt(ep.emissions * 1e6, 2)} µg`]
           ],
           note: `10 steps each on ${ec.country_name} (${ec.country_iso_code}) electricity grid`
@@ -692,9 +699,9 @@
         {
           label: "Model Footprint",
           rows: [
-            ["char", "Char", `${fmtInt(c.num_params)} (${fmtInt(c.vocab_size)} V)`],
-            ["tik", "Tiktoken", `${fmtInt(t.num_params)} (${fmtInt(t.vocab_size)} V)`],
-            ["pruned", "Pruned", `${fmtInt(p.num_params)} (${fmtInt(p.vocab_size)} V)`]
+            ["char", "Char", `${fmtCompact(c.num_params)} (${fmtCompact(c.vocab_size)} V)`],
+            ["tik", "Tiktoken", `${fmtCompact(t.num_params)} (${fmtCompact(t.vocab_size)} V)`],
+            ["pruned", "Pruned", `${fmtCompact(p.num_params)} (${fmtCompact(p.vocab_size)} V)`]
           ],
           note: `Pruned drops ${fmtInt(t.vocab_size - p.vocab_size)} unused GPT-2 tokens (−${fmt((1 - p.vocab_size / t.vocab_size) * 100, 1)}%)`
         },
